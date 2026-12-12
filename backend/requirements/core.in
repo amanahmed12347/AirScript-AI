@@ -1,0 +1,8 @@
+Django==5.2.20
+djangorestframework
+channels[daphne]
+django-environ
+django-cors-headers
+drf-spectacular[sidecar]
+mysqlclient
+httpx

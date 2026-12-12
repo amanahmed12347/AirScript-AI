@@ -1,0 +1,6 @@
+-r core.in
+pytest
+pytest-django
+pytest-asyncio
+ruff
+pip-audit
