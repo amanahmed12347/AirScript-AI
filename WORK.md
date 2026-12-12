@@ -10,5 +10,6 @@
 6. Ran a Qwen CPU smoke test and recorded the result and memory usage. Verified application and test-schema behavior independently.
 
 7. Reproduced and fixed one hosted test failure caused by inherited local configuration. Verified both hosted CI jobs and the published phase checkpoint.
+8. Reproduced a local status request pausing on a browser offline event, fixed the local query mode, and reran checks against the development and production builds.
 
 The [Phase 1 verification index](docs/phase-1/README.md) records results and open items.

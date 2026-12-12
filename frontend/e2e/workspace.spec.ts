@@ -31,6 +31,18 @@ test("live dashboard, WebSocket proxy and Swagger use loopback only", async ({
   await page.goto("/");
   await expect(page.getByText("Backend connected")).toBeVisible();
   await expect(page.getByText("v0.1.0")).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+    window.dispatchEvent(new Event("offline"));
+  });
+  const [refresh] = await Promise.all([
+    page.waitForResponse(statusPath, { timeout: 5000 }),
+    page.getByRole("button", { name: "Refresh status" }).click(),
+  ]);
+  expect(refresh.status()).toBe(200);
   const mysql = page
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: "MySQL database" }) });

@@ -15,7 +15,7 @@
 | APIs | REST health and status endpoints, locally served Swagger and ASGI status through the Vite proxy. |
 | Tests | 17 backend + 7 frontend + 3 Playwright cases passed. The same browser suite passed on the Vite production preview and a real Django outage was also verified in Chrome. |
 | Quality | Ruff, Django system and schema checks, TypeScript, ESLint and production build passed. Backend pip-audit and npm audit reported zero known vulnerabilities. |
-| Offline | Browser accepted only loopback, and the live dashboard, WebSocket and Swagger made zero external HTTP requests. |
+| Offline | Browser accepted only loopback, and the live dashboard, WebSocket and Swagger made zero external HTTP requests. A browser offline event preserved successful local refresh. |
 | Qwen | The existing 1,117,320,736-byte GGUF matches Qwen's published SHA-256 and its local hash remained unchanged. The CPU smoke returned “I AM LEARNING PYTHON” in 8.254 s of inference and used a peak working set of 1,779,687,424 bytes. |
 | Qwen audit | The isolated smoke environment reported one unique DiskCache advisory, without a fixed version listed. The smoke test used no persistent cache; the backend does not install the Qwen environment. |
 | GitHub | Private AirScript-AI repository and phase branch verified. Baseline `9caa948`, backend `f80e49d`, frontend `46fb434`, CI verification `4b6043d`. Both hosted jobs passed. [Successful CI](https://github.com/amanahmed12347/AirScript-AI/actions/runs/49030535755) |
