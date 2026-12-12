@@ -1,0 +1,11 @@
+# 02 · Qwen compatibility
+
+The existing `qwen2.5-1.5b-instruct-q4_k_m.gguf` is 1,117,320,736 bytes. Local SHA-256 is `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`. The SHA-256 matched the [official artifact](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/qwen2.5-1.5b-instruct-q4_k_m.gguf) and was unchanged after testing. Identity and quantization are recorded in the [model registry](../../MODEL_REGISTRY.md). Tracked source uses only configurable or project-relative paths.
+
+CPython 3.12 x64 used the official Windows CPU wheel for llama-cpp-python 0.3.19, selected with a published SHA-256 and wheel tags. The runtime found the embedded chat template. The smoke test used 2 threads, a 2,048 token context, 32 output tokens, temperature 0.1 and no GPU layers. Input was synthetic. Actual response was **I AM LEARNING PYTHON**. Model load took 4.334 s and generation took 8.254 s, with 52 prompt tokens and 5 generated tokens. Peak process working set was 1,779,687,424 bytes and final working set was 1,779,679,232 bytes. Available system memory before loading was 1,202,679,808 bytes; Windows could page under load.
+
+Run `pwsh -NoProfile -File scripts/Test-Qwen.ps1 -RecordEvidence` with the installed environment. Django checks the local GGUF signature and optional local smoke evidence independently, without importing or loading Qwen.
+
+The isolated dependency audit reported DiskCache 5.6.3 under PYSEC-2026-2447, with no fixed version listed. The verified llama-cpp-python smoke path leaves caching disabled and has no process accepting external requests. [DiskCache advisory](https://osv.dev/vulnerability/PYSEC-2026-2447)
+
+Phase 16 should lazily initialize one bounded CPU model, serialize work, reject excess requests, use the embedded template, and apply a worker deadline that can terminate stalled inference. Report unavailable states cleanly and avoid autonomous downloads. Phase 18 should use the original trainable Qwen checkpoint for LoRA or QLoRA, verify PEFT/Accelerate/Safetensors and platform-specific bitsandbytes, compare held-out metrics, optionally merge, export GGUF, quantize, benchmark the quantized artifact, and preserve the original as fallback. GGUF dequantization needs a separate memory and quality assessment. No models were trained or downloaded during this phase.

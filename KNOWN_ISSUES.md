@@ -1,0 +1,7 @@
+# Known issues
+
+- Port 5173 was in use on this host. AirScript has a verified alternate port configuration on 5174.
+- getdesign.md's dedicated download action requires account sign-in. The local reference was copied from the publisher's public Markdown preview and excluded from Git under the publisher's terms.
+- The isolated Qwen smoke environment includes DiskCache 5.6.3 with a known advisory. The smoke test uses no persistent cache. Review the dependency before Phase 16. [DiskCache advisory](https://osv.dev/vulnerability/PYSEC-2026-2447)
+- Qwen inference in Django begins in Phase 16. The Phase 1 smoke inference ran in an isolated process.
+- Compatibility of future vision, OCR and training stacks requires isolated feature-phase testing.

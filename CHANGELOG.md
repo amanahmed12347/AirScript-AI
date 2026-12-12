@@ -1,0 +1,7 @@
+# Changelog
+
+## 0.1.0 · Phase 1 · 2026-12-13
+
+- Add an offline-first foundation with Django REST, Daphne, Channels and MySQL.
+- Add the React workspace, service panels, theme preferences and planned feature pages.
+- Add host and Qwen compatibility reports, the AirScript design system, local setup scripts, tests and CI.
