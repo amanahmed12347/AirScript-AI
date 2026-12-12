@@ -20,7 +20,13 @@ def test_django_check():
 
 
 def test_production_rejects_missing_secret():
-    env = {**os.environ, "DJANGO_SECRET_KEY": ""}
+    env = {
+        **os.environ,
+        "DJANGO_SECRET_KEY": "",
+        "DJANGO_ALLOWED_HOSTS": "localhost",
+        "DJANGO_WEBSOCKET_ORIGINS": "https://localhost",
+        "MYSQL_PASSWORD": "synthetic-test-only",
+    }
     result = subprocess.run(
         [sys.executable, "manage.py", "check", "--settings=config.settings.production"],
         env=env, capture_output=True, text=True, check=False,
