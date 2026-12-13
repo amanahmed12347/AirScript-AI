@@ -2,6 +2,8 @@ import { Link } from "react-router";
 import { ArrowLeft, Settings } from "lucide-react";
 import { useTheme } from "@/app/theme";
 import { Button } from "@/components/ui/button";
+import { SessionPanel } from "./SessionPanel";
+import { WorkspacePreferencesPanel } from "./WorkspacePreferences";
 import type { routes } from "@/app/routes";
 
 export function PlannedPage({ route }: { route: (typeof routes)[number] }) {
@@ -28,6 +30,7 @@ export function PlannedPage({ route }: { route: (typeof routes)[number] }) {
           <ArrowLeft size={15} /> Back to overview
         </Link>
       </section>
+      {route.path === "/air-writing" && <SessionPanel />}
     </>
   );
 }
@@ -67,6 +70,7 @@ export function SettingsPage() {
           </Button>
         </div>
       </section>
+      <WorkspacePreferencesPanel />
     </>
   );
 }

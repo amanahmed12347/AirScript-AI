@@ -582,3 +582,46 @@ tbody small {
     animation: none;
   }
 }
+
+.persistence-panel {
+  margin-top: 14px;
+}
+.persistence-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+.persistence-form label {
+  display: grid;
+  flex: 1 1 150px;
+  gap: 4px;
+  font-size: 12px;
+}
+.persistence-form input,
+.persistence-form select {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--foreground);
+  background: var(--background);
+}
+.persistence-panel .persistence-notice {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 0 16px 16px;
+  font-size: 13px;
+}
+.persistence-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.session-status {
+  text-transform: capitalize;
+}

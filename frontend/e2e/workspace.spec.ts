@@ -30,7 +30,7 @@ test("live dashboard, WebSocket proxy and Swagger use loopback only", async ({
   });
   await page.goto("/");
   await expect(page.getByText("Backend connected")).toBeVisible();
-  await expect(page.getByText("v0.1.0")).toBeVisible();
+  await expect(page.getByText("v0.2.0")).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(navigator, "onLine", {
       configurable: true,
@@ -68,7 +68,7 @@ test("live dashboard, WebSocket proxy and Swagger use loopback only", async ({
       ),
   );
   expect(handshake).toEqual({
-    payload: { type: "system.status", backend: "available", version: "0.1.0" },
+    payload: { type: "system.status", backend: "available", version: "0.2.0" },
     closeCode: 1000,
   });
 

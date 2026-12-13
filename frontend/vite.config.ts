@@ -5,7 +5,8 @@ import { defineConfig } from "vitest/config";
 
 const backend = "http://127.0.0.1:8000";
 const proxy = {
-  "/api": backend,
+  // Keep the browser-visible host for Django's same-origin write checks.
+  "/api": { target: backend, changeOrigin: false },
   "/static": backend,
   "/ws": { target: "ws://127.0.0.1:8000", ws: true },
 };

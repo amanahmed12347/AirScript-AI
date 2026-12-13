@@ -1,7 +1,6 @@
 import axios from "axios";
+import { api } from "./http";
 import type { SystemStatus } from "@/types/system";
-
-const api = axios.create({ baseURL: "/api/v1/", timeout: 4000 });
 
 export async function getSystemStatus(
   signal?: AbortSignal,
