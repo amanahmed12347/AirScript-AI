@@ -5,3 +5,5 @@ Repository [amanahmed12347/AirScript-AI](https://github.com/amanahmed12347/AirSc
 Use `main` for stable checkpoints and a phase branch for implementation. Review the diff and staged paths, run relevant checks and audits, update documentation, commit, and verify the remote hash with `git ls-remote`. Keep private files outside the index. Never force-push or change repository visibility.
 
 [Foundation CI](.github/workflows/foundation.yml) uses least-privilege permissions, locked dependencies, a scoped MySQL service account and synthetic fixture data. See the [GitHub verification report](docs/phase-1/10-github-and-ci-report.md).
+
+Phase 2 uses `phase-2/database-architecture` from Phase 1's verified main commit. Publish checkpoints to the phase branch, verify the commit and Foundation workflow, and use a normal fast-forward to promote the verified phase. See the [Phase 2 GitHub report](docs/phase-2/11-github-and-ci-report.md).

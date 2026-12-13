@@ -3,3 +3,7 @@
 Phase 1 passed 17 pytest cases, 7 Vitest cases and 3 Playwright cases. Real local MySQL verification included migrations, Unicode, transaction rollback, shutdown, persistence and restart. The frontend production build, Ruff, Django system check, schema validation, TypeScript and ESLint passed. The backend Python and npm audits reported zero known vulnerabilities. The isolated Qwen dependency audit reported one unique DiskCache advisory.
 
 Both hosted GitHub Actions jobs passed. See the [test report](docs/phase-1/09-testing-and-security-report.md) for commands and the [GitHub report](docs/phase-1/10-github-and-ci-report.md) for the remote checkpoint.
+
+## Phase 2
+
+Phase 2 expands the suites to 49 pytest, 7 Vitest and 5 Playwright cases. The 27 Phase 1 cases were also run against the original stable checkpoint. Separate checks verified isolated MySQL migration reversal and response/persistence during a live outage and restart. The isolated Qwen audit retains one advisory. [Phase 2 testing report](docs/phase-2/10-testing-and-security-report.md)

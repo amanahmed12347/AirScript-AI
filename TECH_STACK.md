@@ -19,3 +19,7 @@
 Python and npm lockfiles are authoritative for exact versions, artifacts and transitive resolution. Frontend uses Node 24 LTS. The compatibility report distinguishes installed components from later candidates. Django Filter, Zustand, React Hook Form, Zod, Sonner, Recharts, react-webcam, React Konva, TanStack Table, react-dropzone, date-fns and react-resizable-panels enter with their features.
 
 CV and ML groups reserve OpenCV, MediaPipe, NumPy, SciPy, Pillow, PyTorch, Torchvision, Scikit-learn, Pandas, Albumentations, TensorBoard, Matplotlib and Datasets. Evaluate Tesseract/Pytesseract, PaddleOCR and TrOCR in separate OCR environments. Evaluate PEFT, Transformers, Accelerate, Safetensors, bitsandbytes and dictionary methods in their phases. External free providers are planned. Redis, Celery and Docker remain candidates.
+
+## Phase 2 library decisions
+
+Reused the locked Django, DRF, Channels, mysqlclient, drf-spectacular and pytest stack. No dependency versions changed. Static list paging needed no django-filter integration. Lightweight pytest fixtures were enough for the relational fixtures, so factory-boy and Faker were deferred. No ML or OCR runtime was installed.

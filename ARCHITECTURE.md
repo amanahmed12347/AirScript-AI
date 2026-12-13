@@ -27,3 +27,7 @@ flowchart LR
 ```
 
 The second diagram describes later phases. Core recognition operates independently of correction. Future modes are automatic, online-only and offline-only. Automatic can use an explicitly enabled free provider with consent, then fall back to Qwen and dictionary or raw text. Never upload camera frames or training samples automatically. Store large private assets under controlled filesystem roots with MySQL metadata. Run long jobs in a separate worker. Evaluate Windows-compatible worker approaches before selecting any broker.
+
+## Phase 2 persistence
+
+MySQL stores ownership, session data, snapshots, provenance, document text and local settings. Transactional domain services enforce session and job lifecycles and snapshot publication. Local REST endpoints expose session metadata and non-sensitive preferences. Media and model bytes stay in private storage. See the [database schema](DATABASE_SCHEMA.md), [entity diagram](docs/phase-2/03-entity-relationship-diagram.md) and [storage policy](STORAGE_POLICY.md).

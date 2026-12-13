@@ -4,8 +4,8 @@
 | --- | --- | --- |
 | 0 | Research and project planning | Minimal baseline created in Phase 1 |
 | 1 | Project foundation, environment setup and DESIGN.md | Complete |
-| 2 | Django architecture and MySQL database design | Awaiting explicit approval |
-| 3 | React webcam and OpenCV integration | Planned |
+| 2 | Django architecture and MySQL database design | Implemented, final verification in progress |
+| 3 | React webcam and OpenCV integration | Awaiting explicit approval |
 | 4 | MediaPipe hand and finger tracking | Planned |
 | 5 | Air handwriting canvas and trajectory recording | Planned |
 | 6 | Gesture controls and custom PyTorch gesture classifier | Planned |
@@ -29,3 +29,5 @@
 | 24 | Packaging, documentation and final GitHub release | Planned |
 
 See the [Phase 1 completion report](docs/phase-1/12-phase-1-completion-report.md) for verification, blockers and checkpoint information.
+
+The [Phase 2 report](docs/phase-2/12-phase-2-completion-report.md) records Phase 2 verification and checkpoint information.

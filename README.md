@@ -1,6 +1,6 @@
 # AirScript AI
 
-AirScript AI is a local-first workspace for air handwriting and OCR. Phase 1 ships the React workspace, Django REST and Channels, MySQL readiness, offline Swagger and an isolated Qwen compatibility test. See [Architecture](ARCHITECTURE.md) and the [roadmap](PROJECT_TRACKER.md).
+AirScript AI is a local-first workspace for air handwriting and OCR. Phase 1 ships the React workspace, Django REST and Channels, MySQL readiness, offline Swagger and an isolated Qwen compatibility test. Phase 2 adds MySQL workspace persistence, session metadata and workspace settings. See [Architecture](ARCHITECTURE.md) and the [roadmap](PROJECT_TRACKER.md).
 
 ## Windows setup
 
@@ -36,3 +36,7 @@ For alternate file locations pass `-ModelPath`. The workspace reads local smoke 
 Run `pwsh -NoProfile -File scripts/Verify-Foundation.ps1`. Add `-Audit` with network access. Add `-Browser` while both servers run and Chrome is installed. If you use 5174, set `$env:AIRSCRIPT_BASE_URL='http://127.0.0.1:5174'` before the browser run.
 
 On Linux, install MySQL development headers for mysqlclient, create a Python 3.12.16 venv, and use `uv pip sync --require-hashes backend/requirements/dev.lock`. Run `python backend/manage.py migrate`, then `python backend/manage.py runserver 127.0.0.1:8000`. In `frontend` run `npm ci` and `npm run dev`. See the [Phase 1 report](docs/phase-1/12-phase-1-completion-report.md).
+
+## Phase 2 persistence
+
+Apply migrations before opening Air Writing or Settings. Use Air Writing to create and review session metadata, and Settings to save writing preferences. The application has a single loopback workspace. See the [Phase 2 reports](docs/phase-2/README.md), [schema](DATABASE_SCHEMA.md) and [storage policy](STORAGE_POLICY.md).

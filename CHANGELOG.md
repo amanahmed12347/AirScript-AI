@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 · Phase 2 · 2026-12-13
+
+- Add 17 MySQL domain models with schema constraints, snapshot publication and lifecycle services.
+- Add local session and preference persistence APIs, and integrate them with Air Writing and Settings.
+- Seed the local workspace and historical Qwen registry metadata. Preserve Phase 1 diagnostics and the original checkpoint.
+
 ## 0.1.0 · Phase 1 · 2026-12-13
 
 - Add an offline-first foundation with Django REST, Daphne, Channels and MySQL.
