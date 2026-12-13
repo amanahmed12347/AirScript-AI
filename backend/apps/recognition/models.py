@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.core.models import (
@@ -42,6 +43,8 @@ class RecognitionResult(Record):
         constraints = [confidence_check("recognition_confidence_bound")]
 
     def clean(self):
+        if not isinstance(self.candidates, list):
+            raise ValidationError({"candidates": "Use a list of recognition candidates."})
         if self.model_id and self.session_id:
             require_same_workspace(self.session.workspace_id, self.model.workspace_id, "model")
         self.protect_fields(

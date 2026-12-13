@@ -363,3 +363,35 @@ def test_preferences_bounds_and_mysql_table_metadata(workspace):
         )
         engine, collation = cursor.fetchone()
     assert connection.vendor == "mysql" and engine == "InnoDB" and collation.startswith("utf8mb4_")
+
+
+def test_empty_json_values_keep_their_declared_shape(writing_session, published, workspace, asset):
+    with pytest.raises(ValidationError, match="candidates"):
+        RecognitionResult.objects.create(
+            session=writing_session,
+            kind="word",
+            engine="cnn",
+            candidates={},
+        )
+    with pytest.raises(ValidationError, match="boxes"):
+        OCRResult.objects.create(
+            image=asset(StoredAsset.Category.OCR_INPUT), engine="tesseract", boxes={}
+        )
+    with pytest.raises(ValidationError, match="configuration"):
+        TrainingJob.objects.create(
+            dataset_version=published,
+            model_type=ModelType.CNN,
+            total_epochs=1,
+            configuration=[],
+        )
+    with pytest.raises(ValidationError, match="JSON objects"):
+        ModelVersion.objects.create(
+            workspace=workspace,
+            name="Synthetic",
+            version="1",
+            model_type=ModelType.CNN,
+            architecture="cnn",
+            framework="test",
+            artifact_format="pytorch",
+            evaluation=[],
+        )

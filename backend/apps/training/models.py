@@ -76,6 +76,8 @@ class TrainingJob(Record):
         ]
 
     def clean(self):
+        if not isinstance(self.configuration, dict):
+            raise ValidationError({"configuration": "Use a JSON object."})
         if (
             self.dataset_version_id
             and self.dataset_version.status != DatasetVersion.Status.PUBLISHED

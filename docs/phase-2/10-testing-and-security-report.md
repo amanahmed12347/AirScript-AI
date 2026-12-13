@@ -3,7 +3,7 @@
 | Check | Result |
 | --- | --- |
 | Phase 1 baseline | 17 pytest, 7 Vitest and 3 Playwright cases passed before implementation |
-| Phase 2 full regression | 49 pytest, 7 Vitest and 5 Playwright cases |
+| Phase 2 full regression | 50 pytest, 7 Vitest and 5 Playwright cases |
 | Migrations and integrity | Existing and fresh MySQL schemas, selected isolated reversal, real checks, foreign keys, uniqueness, rollback and Unicode |
 | Schema and static checks | Ruff, Django system check, migration drift, OpenAPI validation, TypeScript, ESLint and Vite production build |
 | Persistence and outage | Live MySQL shutdown produced health liveness HTTP 200 and readiness, sessions and preferences HTTP 503; the exact synthetic Unicode session survived both MySQL and Django restarts. |

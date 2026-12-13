@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.core.models import (
@@ -42,6 +43,8 @@ class OCRResult(Record):
         constraints = [confidence_check("ocr_confidence_bound")]
 
     def clean(self):
+        if not isinstance(self.boxes, list):
+            raise ValidationError({"boxes": "Use a list of OCR bounding boxes."})
         if self.image_id:
             workspace_id = self.image.workspace_id
             validate_asset(self.image, workspace_id, {StoredAsset.Category.OCR_INPUT}, "image")

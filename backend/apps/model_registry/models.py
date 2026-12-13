@@ -77,6 +77,8 @@ class ModelVersion(Record):
         ]
 
     def clean(self):
+        if not isinstance(self.evaluation, dict) or not isinstance(self.runtime_config, dict):
+            raise ValidationError("Evaluation and runtime metadata must be JSON objects.")
         validate_asset(
             self.artifact, self.workspace_id, {StoredAsset.Category.CHECKPOINT}, "artifact"
         )
