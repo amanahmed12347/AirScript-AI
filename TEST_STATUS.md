@@ -7,3 +7,5 @@ Both hosted GitHub Actions jobs passed. See the [test report](docs/phase-1/09-te
 ## Phase 2
 
 Phase 2 expands the suites to 50 pytest, 7 Vitest and 5 Playwright cases. The 27 Phase 1 cases were also run against the original stable checkpoint. Separate checks verified isolated MySQL migration reversal and response/persistence during a live outage and restart. The isolated Qwen audit retains one advisory. [Phase 2 testing report](docs/phase-2/10-testing-and-security-report.md)
+
+All five browser cases also passed on the production preview. Both hosted Foundation jobs passed. [Phase 2 CI](https://github.com/amanahmed12347/AirScript-AI/actions/runs/49112304633)

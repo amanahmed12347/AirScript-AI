@@ -1,6 +1,6 @@
 # 12 · Phase 2 completion
 
-AirScript AI 0.2.0 adds local MySQL persistence. Eleven domain apps implement 17 models. Air Writing can save and list titled sessions. Settings can load and save handedness and drawing thickness. These writes stay on the local machine.
+**Phase 2 is complete.** AirScript AI 0.2.0 adds local MySQL persistence. Eleven domain apps implement 17 models. Air Writing can save and list titled sessions. Settings can load and save handedness and drawing thickness. These writes stay on the local machine.
 
 | Area | Result |
 | --- | --- |
@@ -9,10 +9,10 @@ AirScript AI 0.2.0 adds local MySQL persistence. Eleven domain apps implement 17
 | Live tests | Liveness 200 during MySQL outage, readiness and persistence 503, then a verified Unicode session after MySQL and Django restarts. |
 | APIs | GET/POST sessions, GET one session, GET/PATCH preferences. Existing health, Swagger and WebSocket contracts preserved. |
 | React | Existing shell remains. Session metadata has paging, creation, error and empty states. Settings edits non-sensitive writing preferences. The dashboard shows release 0.2.0 and Phase 2. |
-| Automated checks | 50 backend cases and 7 frontend cases; 5 Playwright cases. Production build, lint, types, Django checks and OpenAPI validation ran. |
+| Automated checks | 62 cases passed (50 pytest, 7 Vitest and 5 Playwright). The browser suite also passed against the production preview. Production build, lint, types, Django checks and OpenAPI validation passed. |
 | Dependencies | Phase 1 dependency locks are unchanged. Core Python and npm audits reported zero known vulnerabilities. |
 | Qwen | Original model SHA-256 remains `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`. Registered historical metadata and kept the outstanding optional DiskCache advisory isolated. |
-| Publication | See the [GitHub and CI report](11-github-and-ci-report.md) for branch, commit and hosted verification. |
+| Publication | GitHub confirmed implementation checkpoint `bcb03bfc194bc1f38f1f88c71c41f8de26795396`. Both hosted jobs passed. [CI run](https://github.com/amanahmed12347/AirScript-AI/actions/runs/49112304633) · [GitHub report](11-github-and-ci-report.md) |
 
 ## Inventory and deferred work
 
