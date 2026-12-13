@@ -59,7 +59,7 @@ def system_status():
     qwen_file = qwen_file_status()
     return {
         "version": settings.VERSION,
-        "phase": 1,
+        "phase": settings.PHASE,
         "execution": "local" if settings.DEBUG else "server",
         "backend": "available",
         "mysql": mysql_status(),

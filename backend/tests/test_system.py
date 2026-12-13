@@ -114,7 +114,7 @@ async def test_websocket_status():
     connected, _ = await socket.connect()
     assert connected
     assert await socket.receive_json_from() == {
-        "type": "system.status", "backend": "available", "version": "0.1.0",
+        "type": "system.status", "backend": "available", "version": settings.VERSION,
     }
     assert (await socket.receive_output())["code"] == 1000
     await socket.disconnect()

@@ -8,8 +8,10 @@ ROOT = Path(__file__).resolve().parents[3]
 env = environ.Env()
 environ.Env.read_env(ROOT / ".env")
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+PHASE = 2
 DEBUG = False
+LOCAL_PERSISTENCE_ENABLED = False
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
 CORS_ALLOWED_ORIGINS = env.list("DJANGO_CORS_ORIGINS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
@@ -22,6 +24,16 @@ INSTALLED_APPS = [
     "daphne", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.staticfiles", "corsheaders", "rest_framework",
     "drf_spectacular", "drf_spectacular_sidecar", "apps.core",
+    "apps.airwriting",
+    "apps.gestures",
+    "apps.recognition",
+    "apps.ocr",
+    "apps.datasets",
+    "apps.training",
+    "apps.model_registry",
+    "apps.ai_assistant",
+    "apps.documents",
+    "apps.preferences",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
