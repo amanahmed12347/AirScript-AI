@@ -15,7 +15,7 @@ loopback OpenCV workspace.
 | Frontend | Enable toggle, controls, canvas skeleton overlay, fingertips #4/#8, status and diagnostics, mirrored alignment |
 | Transport | Existing binary WebSocket, backward-compatible optional metadata, one shared worker and one-frame-in-flight unchanged |
 | Persistence | No new rows and no new migrations; 17 domain models and 26 migrations preserved |
-| Performance | 60.49 FPS one-hand / 13.414 ms inference; 18.81 FPS two-hand / 45.854 ms inference on the benchmark fixture |
+| Performance | 640 × 480 one-hand browser loop measured 6.37–9.58 FPS, 38.64–64.27 ms inference and 87.8–90.9 ms mean round trip. Peak Daphne working set was 196.5 MiB. |
 | Verification | 100 pytest, 19 Vitest, 11 Playwright; static checks, build and both package audits passed |
 | Privacy | No persisted frames, no external upload, model integrity checked, no identity recognition |
 | Qwen | Original 1,117,320,736-byte GGUF and SHA-256 `6a1a2eb6…e9407e` unchanged |

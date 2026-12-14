@@ -9,12 +9,14 @@ phase branch is `phase-4/mediapipe-hand-tracking`.
 The Phase 3 completion report records 81 pytest, 16 Vitest and 9 Playwright
 cases, six OpenCV modes, MySQL readiness, Qwen checksum preservation and a
 successful production build. Before Phase 4 code was added, this session reran
-the backend and Vitest suites against the branch:
+the full verification suite against the Phase 3 checkpoint:
 
 | Check | Observed |
 | --- | --- |
 | `python -m pytest -q` | 81 passed on MySQL |
 | `npm test -- --run` | 16 passed |
+| `npm run test:e2e` | 9 passed |
+| Vite production build | passed |
 | MySQL `127.0.0.1:3306` | reachable |
 | Migrations | 26 existing migrations; `makemigrations --check --dry-run` reported no changes |
 | Qwen GGUF | 1,117,320,736 bytes; SHA-256 preserved |

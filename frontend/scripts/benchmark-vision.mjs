@@ -49,6 +49,28 @@ try {
       : route.abort(),
   );
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    const NativeSocket = globalThis.WebSocket;
+    globalThis.visionRoundTrips = [];
+    globalThis.WebSocket = class extends NativeSocket {
+      sentAt;
+      constructor(...args) {
+        super(...args);
+        if (!this.url.endsWith("/ws/vision/frames/")) return;
+        this.addEventListener("message", (event) => {
+          if (typeof event.data !== "string" && this.sentAt !== undefined) {
+            globalThis.visionRoundTrips.push(globalThis.performance.now() - this.sentAt);
+            this.sentAt = undefined;
+          }
+        });
+      }
+      send(data) {
+        if (typeof data !== "string" && this.url.endsWith("/ws/vision/frames/"))
+          this.sentAt = globalThis.performance.now();
+        super.send(data);
+      }
+    };
+  });
   if (hands) {
     const fixture = await readFile(
       new URL("../../backend/tests/fixtures/right_hands.jpg", import.meta.url),
@@ -84,22 +106,10 @@ try {
   let accumulator;
   page.on("websocket", (socket) => {
     if (!socket.url().endsWith("/ws/vision/frames/")) return;
-    let sentAt;
-    let frameReceived = false;
-    socket.on("framesent", ({ payload }) => {
-      if (typeof payload !== "string") sentAt = globalThis.performance.now();
-    });
     socket.on("framereceived", ({ payload }) => {
-      if (!accumulator) return;
-      if (typeof payload !== "string") {
-        if (frameReceived && sentAt !== undefined)
-          accumulator.roundTrip.push(globalThis.performance.now() - sentAt);
-        frameReceived = false;
-        return;
-      }
+      if (!accumulator || typeof payload !== "string") return;
       const data = JSON.parse(payload);
       if (data.type !== "vision.frame_result") return;
-      frameReceived = true;
       accumulator.frames++;
       const tracking = data.hand_tracking;
       if (tracking) {
@@ -159,12 +169,12 @@ try {
       encode_ms: 0,
       processing_ms: 0,
       size: null,
-      roundTrip: [],
       inference: [],
       handCounts: {},
       initialization: null,
     };
     const firstUi = await readUi();
+    await page.evaluate(() => { globalThis.visionRoundTrips.length = 0; });
     const begin = globalThis.performance.now();
     for (let remaining = span; remaining > 0; remaining -= 60) {
       await delay(Math.min(60, remaining) * 1000);
@@ -184,6 +194,7 @@ try {
     const elapsed = (globalThis.performance.now() - begin) / 1000;
     const readings = accumulator;
     accumulator = null;
+    const roundTrips = await page.evaluate(() => globalThis.visionRoundTrips);
     const ui = await readUi();
     const after = await serverUsage();
     seen.push(after);
@@ -197,7 +208,7 @@ try {
       hands_per_frame: readings.handCounts,
       inference_ms: statistics(readings.inference),
       init_ms: readings.initialization,
-      transport_round_trip_ms: statistics(readings.roundTrip),
+      transport_round_trip_ms: statistics(roundTrips),
       mode,
       requested_fps: fps,
       actual_resolution: readings.size,
@@ -235,6 +246,7 @@ try {
       [0, 1, true, "MEDIUM"],
       [2, 1, true, "MEDIUM"],
       [1, 1, true, "MEDIUM", 15],
+      [0, 1, true, "MEDIUM", 5],
     ]) {
       await measure(preset, "ORIGINAL", fps, seconds, { count, visible, smoothing });
     }

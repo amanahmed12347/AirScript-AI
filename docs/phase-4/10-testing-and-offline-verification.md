@@ -73,3 +73,5 @@ bounded reconnect, navigation cleanup and loopback-only requests.
 - Physical webcam hand tracking and user-perceived FPS remain pending an
   explicit browser camera grant. No fake-camera result is presented as physical
   acceptance.
+
+An additional local pipeline check pointed `MEDIAPIPE_MODEL_PATH` at an absent path. The hand section returned `model_missing` with an empty hand list, and the response still contained a valid OpenCV JPEG. Both model checksums, 26 applied migrations, and the locked dependency consistency check were verified on the local Windows stack.
