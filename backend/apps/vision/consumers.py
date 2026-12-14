@@ -3,9 +3,11 @@ import json
 import logging
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from threading import BoundedSemaphore
 from time import monotonic
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 from channels.generic.websocket import AsyncWebsocketConsumer
 from django.conf import settings
@@ -16,7 +18,9 @@ from ml.vision.pipeline import (
     FrameError,
     ProcessingConfig,
     available,
+    prepare_stream,
     process_frame,
+    release_stream,
 )
 
 logger = logging.getLogger(__name__)
@@ -54,6 +58,16 @@ class VisionConsumer(AsyncWebsocketConsumer):
             task = getattr(self, "frame_task", None)
             if task and not task.done():
                 task.cancel()
+            self.schedule_tracking_cleanup()
+
+    def schedule_tracking_cleanup(self):
+        if not getattr(self, "tracking_job_submitted", False):
+            return
+        self.tracking_job_submitted = False
+        try:
+            worker.submit(release_stream, self.stream_id)
+        except RuntimeError:
+            pass
 
     async def connect(self):
         self.config = None
@@ -63,15 +77,19 @@ class VisionConsumer(AsyncWebsocketConsumer):
         self.messages = deque()
         self.last_frame = monotonic()
         self.tokens = 1.0
+        self.stream_id = uuid4().hex
+        self.hand_tracking = False
+        self.tracking_job_submitted = False
+        self.prepared = False
         if not local_scope(self.scope) or len(connections) >= MAX_CONNECTIONS:
-            await self.close(code=1008)
+            await self.close(code=4008)
             return
         connections.add(self)
         try:
             await self.accept()
             if not await asyncio.to_thread(available):
                 await self.error("opencv_unavailable")
-                await self.close(code=1011)
+                await self.close(code=4011)
                 return
             await self.send_json(type="vision.ready", version=PROTOCOL_VERSION, max_bytes=MAX_BYTES)
         except BaseException:
@@ -93,7 +111,7 @@ class VisionConsumer(AsyncWebsocketConsumer):
         if len(self.messages) >= 32 or (self.frame_task and not self.frame_task.done()):
             self.closing = True
             await self.error("message_limit" if len(self.messages) >= 32 else "frame_in_flight")
-            await self.close(code=1008)
+            await self.close(code=4008)
             return
         self.messages.append(now)
         if bytes_data is None:
@@ -117,13 +135,31 @@ class VisionConsumer(AsyncWebsocketConsumer):
             await self.error("worker_busy", sequence)
             return
         try:
-            future = worker.submit(process_frame, bytes_data, self.config)
+            initializing = self.config.hand_tracking_enabled and not self.prepared
+            if initializing:
+                future = worker.submit(prepare_stream, self.stream_id, self.config)
+            else:
+                future = worker.submit(process_frame, bytes_data, self.config, self.stream_id)
         except RuntimeError:
             worker_slot.release()
             await self.error("worker_unavailable", sequence)
             return
+        self.tracking_job_submitted |= self.config.hand_tracking_enabled
         future.add_done_callback(lambda _: worker_slot.release())
-        self.frame_task = asyncio.create_task(self.finish(future, sequence, self.config.mode))
+        if initializing:
+            self.prepared = True
+            await self.error("hand_tracking_initializing", sequence)
+            return
+        self.frame_task = asyncio.create_task(
+            self.finish(future, sequence, self.config.mode)
+        )
+
+    def _tracking_slot_available(self):
+        return not any(
+            connection is not self
+            and getattr(connection, "hand_tracking", False)
+            for connection in connections
+        )
 
     async def control(self, text):
         try:
@@ -137,9 +173,39 @@ class VisionConsumer(AsyncWebsocketConsumer):
                 return
             if message.get("type") != "vision.configure":
                 raise FrameError("invalid_message")
-            self.config = ProcessingConfig.from_message(message)
+            defaults = {
+                "max_hands": settings.HAND_TRACKING_MAX_HANDS,
+                "hand_detection_confidence": settings.HAND_MIN_DETECTION_CONFIDENCE,
+                "hand_presence_confidence": settings.HAND_MIN_PRESENCE_CONFIDENCE,
+                "hand_tracking_confidence": settings.HAND_MIN_TRACKING_CONFIDENCE,
+            }
+            config = ProcessingConfig.from_message(defaults | message)
+            if (
+                config.hand_tracking_enabled
+                and not settings.HAND_TRACKING_ENABLED
+            ):
+                await self.error("hand_tracking_disabled")
+                return
+            if config.hand_tracking_enabled and not self._tracking_slot_available():
+                await self.error("hand_tracking_busy")
+                return
+            if not config.hand_tracking_enabled:
+                self.schedule_tracking_cleanup()
+            if self.config is None or replace(
+                self.config, mode=config.mode, fps=config.fps,
+                preferred_hand=config.preferred_hand, smoothing_level=config.smoothing_level,
+            ) != config:
+                self.prepared = False
+            self.config = config
+            self.hand_tracking = config.hand_tracking_enabled
             await self.send_json(
-                type="vision.configured", mode=self.config.mode, fps=self.config.fps
+                type="vision.configured",
+                mode=self.config.mode,
+                fps=self.config.fps,
+                hand_tracking_enabled=self.config.hand_tracking_enabled,
+                preferred_hand=self.config.preferred_hand,
+                max_hands=self.config.max_hands,
+                smoothing_level=self.config.smoothing_level,
             )
         except (ValueError, RecursionError) as error:
             await self.error(error.code if isinstance(error, FrameError) else "invalid_message")
@@ -158,13 +224,15 @@ class VisionConsumer(AsyncWebsocketConsumer):
                 decode_ms=round(result.decode_ms, 3),
                 transform_ms=round(result.transform_ms, 3),
                 encode_ms=round(result.encode_ms, 3),
+                inference_ms=round(result.inference_ms, 3),
                 processing_ms=round(result.processing_ms, 3),
+                hand_tracking=result.hand_tracking,
             )
             await self.send(bytes_data=result.jpeg)
         except TimeoutError:
             self.closing = True
             await self.error("frame_timeout", sequence)
-            await self.close(code=1011)
+            await self.close(code=4011)
         except FrameError as error:
             if not self.closing:
                 await self.error(error.code, sequence)
@@ -176,6 +244,7 @@ class VisionConsumer(AsyncWebsocketConsumer):
     async def disconnect(self, close_code):
         self.closing = True
         connections.discard(self)
+        self.hand_tracking = False
         if self.frame_task and not self.frame_task.done():
             self.frame_task.cancel()
             await asyncio.gather(self.frame_task, return_exceptions=True)

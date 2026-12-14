@@ -43,3 +43,7 @@ Each planned route requires a verified workspace scope before reading or mutatin
 ## Phase 3 vision
 
 GET `/api/v1/vision/capabilities/` reports loaded OpenCV availability, supported modes, resolutions, rates, byte limit and protocol version. System status includes `opencv`, `camera_processing` and `mediapipe`. The older `computer_vision` field remains and reports the current vision runtime. The independent `/ws/vision/frames/` endpoint uses binary JPEGs. [WebSocket protocol](WEBSOCKET_PROTOCOL.md)
+
+## Phase 4 hand tracking
+
+GET `/api/v1/vision/capabilities/` adds a `hand_tracking` object: `enabled`, `supported`, `mediapipe_available`, `model_present`, `model_verified`, `runtime_verified`, `inference_verified`, `max_hands`, `preferred_hands`, `smoothing_levels`, `landmark_count` and `landmark_schema_version`. System status adds `hand_tracking`, `hand_tracking_model`, `hand_tracking_inference` and `hand_tracking_landmark_schema`. No new REST write route or database row was added. Hand settings and landmarks travel only over the existing loopback WebSocket. [Hand tracking](HAND_TRACKING.md), [landmark schema](LANDMARK_SCHEMA.md)

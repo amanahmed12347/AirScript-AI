@@ -59,6 +59,18 @@ def qwen_smoke_status(file_status):
 def system_status():
     qwen_file = qwen_file_status()
     opencv = "available" if available() else "unavailable"
+    from ml.vision.hand_landmarker import capabilities as hand_capabilities
+
+    hand = hand_capabilities()
+    enabled = bool(settings.HAND_TRACKING_ENABLED)
+    if not enabled:
+        hand_tracking = "not_configured"
+    elif hand["runtime_verified"]:
+        hand_tracking = "available"
+    elif not hand["mediapipe_available"] or not hand["model_verified"]:
+        hand_tracking = "unavailable"
+    else:
+        hand_tracking = "not_verified"
     return {
         "version": settings.VERSION,
         "phase": settings.PHASE,
@@ -68,8 +80,16 @@ def system_status():
         "computer_vision": opencv,
         "opencv": opencv,
         "camera_processing": opencv if settings.LOCAL_PERSISTENCE_ENABLED else "not_configured",
-        "mediapipe": "not_implemented",
-        "gesture": "not_implemented", "cnn": "not_implemented", "bilstm": "not_implemented",
+        "mediapipe": "available" if hand["mediapipe_available"] else "unavailable",
+        "hand_tracking": hand_tracking,
+        "hand_tracking_model": "available" if hand["model_present"] else "unavailable",
+        "hand_tracking_inference": (
+            "available" if hand["inference_verified"] else "not_verified"
+        ),
+        "hand_tracking_landmark_schema": hand["landmark_schema_version"],
+        "gesture": "not_implemented",
+        "air_handwriting": "not_implemented",
+        "cnn": "not_implemented", "bilstm": "not_implemented",
         "ocr": "not_implemented",
         "qwen_file": qwen_file,
         "qwen_inference": "not_verified" if qwen_file == "available" else qwen_file,

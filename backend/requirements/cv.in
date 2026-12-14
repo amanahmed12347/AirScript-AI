@@ -1,3 +1,2 @@
-# Phase 3 uses one cv2 distribution. MediaPipe's contrib dependency requires
-# a separate environment or a deliberate provider migration in Phase 4.
+# Install one OpenCV provider through the vision requirements.
 -r vision.in

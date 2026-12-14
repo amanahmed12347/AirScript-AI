@@ -55,7 +55,7 @@ test("local session metadata and preferences persist through the React workspace
     } else {
       await expect(panel.getByText("No writing sessions saved.")).toBeVisible();
     }
-    await expect(page.getByText("Hand tracking and handwriting are planned for phases 4–6.")).toBeVisible();
+    await expect(page.getByText("Hand tracking is Phase 4. Air handwriting and gesture recognition remain later phases.")).toBeVisible();
   } finally {
     if (changed) {
       const token = (await context.cookies()).find(

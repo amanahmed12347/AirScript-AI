@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - Phase 4 - 2026-12-14
+
+- Add optional local MediaPipe Hand Landmarker tracking to Air Writing with 21 landmarks, world landmarks and fingertips.
+- Add LEFT/RIGHT/AUTO preference, one or two hands, tracking states and OFF/LOW/MEDIUM/HIGH fingertip smoothing.
+- Add a canvas skeleton overlay, fingertip markers, diagnostics and graceful missing or invalid model handling.
+- Extend the existing vision WebSocket with backward-compatible hand configuration and optional frame metadata. Preserve MySQL schema, the six OpenCV modes and the original Qwen GGUF.
+
 ## 0.3.0 · Phase 3 · 2026-12-14
 
 - Add explicit webcam capture and lifetime controls on Air Writing.

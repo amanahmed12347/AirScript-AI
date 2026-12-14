@@ -27,3 +27,7 @@ Reused the locked Django, DRF, Channels, mysqlclient, drf-spectacular and pytest
 ## Phase 3 dependencies
 
 The Python locks add opencv-python-headless 5.1.0.95, NumPy 2.5.5 and Pillow 13.0.0. Vite and React use native browser camera, canvas and WebSocket APIs, so npm lockfiles are unchanged. [Dependency decisions](docs/phase-3/02-dependency-compatibility.md)
+
+## Phase 4 dependencies
+
+The locked Python environment replaces headless OpenCV with opencv-contrib-python 5.1.0.95 and adds MediaPipe 1.4.0 (Apache-2.0) with its pinned transitive dependencies. NumPy 2.5.5 and Pillow 13.0.0 remain. Hand Landmarker uses the MediaPipe Tasks API, the official float16 model and CPU `VIDEO` mode. No JavaScript dependency was added; the overlay uses the existing Canvas 2D API. [Dependency decisions](docs/phase-4/02-dependency-compatibility.md)

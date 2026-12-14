@@ -11,3 +11,7 @@ Phase 2 retains the single-user loopback boundary. Upload content inspection, ph
 ## Phase 3
 
 The integrated camera is detected by Windows. Physical browser acceptance requires a manual camera grant. The browser integration and benchmarks used synthetic Chromium video. The isolated Qwen advisory still applies. [Hardware acceptance steps](docs/phase-3/10-offline-and-hardware-verification.md)
+
+## Phase 4
+
+Hand tracking is verified with real MediaPipe inference on a licensed static fixture and with synthetic Chromium media, but physical webcam acceptance still requires an explicit browser camera grant. Two-hand CPU inference is materially slower than one hand, so the UI defaults to one hand. The pinned model is not committed and must be installed with `scripts/setup_hand_model.py`. MediaPipe emits an upstream `NORM_RECT without IMAGE_DIMENSIONS` projection warning for non-square input; landmarks remain valid. The isolated Qwen DiskCache advisory remains unrelated and open. [Hardware acceptance steps](docs/phase-4/10-offline-and-hardware-verification.md)

@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[3]
 env = environ.Env()
 environ.Env.read_env(ROOT / ".env")
 
-VERSION = "0.3.0"
-PHASE = 3
+VERSION = "0.4.0"
+PHASE = 4
 DAPHNE_WEBSOCKET_MAX_MESSAGE_SIZE = 512 * 1024
 DAPHNE_WEBSOCKET_MAX_FRAME_SIZE = DAPHNE_WEBSOCKET_MAX_MESSAGE_SIZE
 DEBUG = False
@@ -100,6 +100,20 @@ QWEN_TEMPERATURE = env.float("QWEN_TEMPERATURE", default=0.1)
 QWEN_THREADS = env.int("QWEN_THREADS", default=0) or None
 QWEN_GPU_LAYERS = env.int("QWEN_GPU_LAYERS", default=0)
 AI_PROVIDER_MODE = env("AI_PROVIDER_MODE", default="offline-only")
+
+HAND_TRACKING_ENABLED = env.bool("HAND_TRACKING_ENABLED", default=True)
+HAND_TRACKING_RESET_GAP_SECONDS = env.float("HAND_TRACKING_RESET_GAP_SECONDS", default=2.0)
+HAND_TRACKING_LOST_SECONDS = env.float("HAND_TRACKING_LOST_SECONDS", default=0.75)
+HAND_TRACKING_MAX_HANDS = env.int("HAND_TRACKING_MAX_HANDS", default=1)
+HAND_MIN_DETECTION_CONFIDENCE = env.float("HAND_MIN_DETECTION_CONFIDENCE", default=0.5)
+HAND_MIN_PRESENCE_CONFIDENCE = env.float("HAND_MIN_PRESENCE_CONFIDENCE", default=0.5)
+HAND_MIN_TRACKING_CONFIDENCE = env.float("HAND_MIN_TRACKING_CONFIDENCE", default=0.5)
+mediapipe_path = env("MEDIAPIPE_MODEL_PATH", default="").strip()
+MEDIAPIPE_MODEL_PATH = (
+    ROOT / mediapipe_path
+    if mediapipe_path
+    else ROOT / "model_weights/mediapipe/hand_landmarker.task"
+)
 
 
 class JsonFormatter(logging.Formatter):

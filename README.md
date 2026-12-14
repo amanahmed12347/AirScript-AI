@@ -52,3 +52,9 @@ Apply migrations before opening Air Writing or Settings. Use Air Writing to crea
 Run the usual MySQL, backend and frontend commands above after updating the Python environment with the locked requirements. Open Air Writing and click **Start camera**. Grant browser camera permission, then choose a device or preset. **Enable processing** sends selected frames to local OpenCV. **Stop camera** releases the device. The workspace never records audio or video.
 
 See the [Phase 3 reports](docs/phase-3/README.md), [vision pipeline](VISION_PIPELINE.md) and [WebSocket protocol](WEBSOCKET_PROTOCOL.md). For optional physical acceptance, follow the [hardware steps](docs/phase-3/10-offline-and-hardware-verification.md).
+
+## Phase 4 hand tracking
+
+Hand tracking is optional and CPU-only. Install the pinned MediaPipe model once with `.venv/Scripts/python.exe scripts/setup_hand_model.py`, then enable **Hand tracking** in Air Writing after starting the camera and processing. A 21-point skeleton, index tip (#4) and thumb tip (#8) draw over the processed preview with LEFT/RIGHT/AUTO preference, one or two hands and OFF/LOW/MEDIUM/HIGH smoothing. Startup never downloads weights and no landmarks are persisted.
+
+See the [Phase 4 reports](docs/phase-4/README.md), [hand tracking guide](HAND_TRACKING.md) and [landmark schema](LANDMARK_SCHEMA.md). Physical webcam acceptance remains pending.

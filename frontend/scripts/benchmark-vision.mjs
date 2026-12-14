@@ -1,5 +1,6 @@
 import console from "node:console";
 import process from "node:process";
+import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -7,7 +8,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 
 const baseURL = process.env.AIRSCRIPT_BASE_URL ?? "http://127.0.0.1:5174";
-const seconds = Number(process.env.AIRSCRIPT_BENCHMARK_SECONDS ?? 300);
+const hands = process.env.AIRSCRIPT_BENCHMARK_HANDS === "1";
+const seconds = Number(process.env.AIRSCRIPT_BENCHMARK_SECONDS ?? (hands ? 15 : 300));
 if (!Number.isFinite(seconds) || seconds < 1)
   throw new Error("Benchmark duration must be positive.");
 
@@ -47,14 +49,65 @@ try {
       : route.abort(),
   );
   const page = await context.newPage();
+  if (hands) {
+    const fixture = await readFile(
+      new URL("../../backend/tests/fixtures/right_hands.jpg", import.meta.url),
+    );
+    await page.addInitScript((jpeg) => {
+      const image = new globalThis.Image();
+      image.src = jpeg;
+      const visibility = { value: true };
+      Object.assign(globalThis.window, { fixtureVisibility: visibility });
+      globalThis.navigator.mediaDevices.getUserMedia = async ({ video }) => {
+        await image.decode();
+        const canvas = globalThis.document.createElement("canvas");
+        canvas.width = video.width?.ideal ?? 640;
+        canvas.height = video.height?.ideal ?? 480;
+        const context = canvas.getContext("2d");
+        function paint() {
+          if (visibility.value) context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          else context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        paint();
+        const stream = canvas.captureStream(30);
+        const [track] = stream.getVideoTracks();
+        const stop = track.stop.bind(track);
+        const timer = globalThis.setInterval(paint, 33);
+        track.stop = () => {
+          globalThis.clearInterval(timer);
+          stop();
+        };
+        return stream;
+      };
+    }, `data:image/jpeg;base64,${fixture.toString("base64")}`);
+  }
   let accumulator;
   page.on("websocket", (socket) => {
     if (!socket.url().endsWith("/ws/vision/frames/")) return;
+    let sentAt;
+    let frameReceived = false;
+    socket.on("framesent", ({ payload }) => {
+      if (typeof payload !== "string") sentAt = globalThis.performance.now();
+    });
     socket.on("framereceived", ({ payload }) => {
-      if (typeof payload !== "string" || !accumulator) return;
+      if (!accumulator) return;
+      if (typeof payload !== "string") {
+        if (frameReceived && sentAt !== undefined)
+          accumulator.roundTrip.push(globalThis.performance.now() - sentAt);
+        frameReceived = false;
+        return;
+      }
       const data = JSON.parse(payload);
       if (data.type !== "vision.frame_result") return;
+      frameReceived = true;
       accumulator.frames++;
+      const tracking = data.hand_tracking;
+      if (tracking) {
+        accumulator.handCounts[tracking.hands_detected] =
+          (accumulator.handCounts[tracking.hands_detected] ?? 0) + 1;
+        if (Number.isFinite(tracking.inference_ms)) accumulator.inference.push(tracking.inference_ms);
+        accumulator.initialization = tracking.initialization_ms;
+      }
       for (const key of [
         "decode_ms",
         "transform_ms",
@@ -71,7 +124,7 @@ try {
   const metrics = page.getByRole("region", { name: "Camera diagnostics" });
   const readUi = () => metrics.locator("dd").allTextContents();
 
-  async function start(preset, mode, fps) {
+  async function start(preset, mode, fps, tracking) {
     await page.getByLabel("Resolution").selectOption(String(preset));
     await page.getByLabel("Processing mode").selectOption(mode);
     await page.getByLabel("Processing rate").selectOption(String(fps));
@@ -79,6 +132,15 @@ try {
     await page.getByLabel("Live camera preview").waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Enable processing" }).click();
     await output.waitFor({ state: "visible", timeout: 15000 });
+    if (tracking) {
+      await page.evaluate((visible) => { globalThis.window.fixtureVisibility.value = visible; }, tracking.visible);
+      await page.getByLabel("Enable hand tracking").check();
+      await page.getByLabel("Preferred hand").selectOption("AUTO");
+      await page.getByLabel("Maximum hands").selectOption(String(tracking.count));
+      await page.getByLabel("Landmark smoothing").selectOption(tracking.smoothing);
+      await metrics.getByText(tracking.visible ? "Hand tracked" : "Searching for a hand", { exact: true })
+        .waitFor({ state: "visible", timeout: 30000 });
+    }
   }
 
   async function stop() {
@@ -86,8 +148,8 @@ try {
     await output.waitFor({ state: "hidden" });
   }
 
-  async function measure(preset, mode, fps, span) {
-    await start(preset, mode, fps);
+  async function measure(preset, mode, fps, span, tracking) {
+    await start(preset, mode, fps, tracking);
     const baseline = await serverUsage();
     const seen = [];
     accumulator = {
@@ -97,6 +159,10 @@ try {
       encode_ms: 0,
       processing_ms: 0,
       size: null,
+      roundTrip: [],
+      inference: [],
+      handCounts: {},
+      initialization: null,
     };
     const firstUi = await readUi();
     const begin = globalThis.performance.now();
@@ -122,7 +188,16 @@ try {
     const after = await serverUsage();
     seen.push(after);
     if (!readings.frames) throw new Error("No processed frames were observed.");
+    const statistics = (samples) => samples.length ? {
+      mean: samples.reduce((total, value) => total + value, 0) / samples.length,
+      p95: [...samples].sort((a, b) => a - b)[Math.ceil(samples.length * 0.95) - 1],
+    } : null;
     const result = {
+      tracking,
+      hands_per_frame: readings.handCounts,
+      inference_ms: statistics(readings.inference),
+      init_ms: readings.initialization,
+      transport_round_trip_ms: statistics(readings.roundTrip),
       mode,
       requested_fps: fps,
       actual_resolution: readings.size,
@@ -151,17 +226,31 @@ try {
     console.log(JSON.stringify(result));
   }
 
-  for (const [preset, mode] of [
-    [0, "GAUSSIAN_BLUR"],
-    [1, "GRAYSCALE"],
-    [2, "EDGE_DETECTION"],
-  ]) {
-    await measure(preset, mode, 15, 8);
+  if (hands) {
+    for (const [preset, count, visible, smoothing, fps = 10] of [
+      [1, 1, true, "MEDIUM"],
+      [1, 2, true, "HIGH"],
+      [1, 1, false, "MEDIUM"],
+      [1, 1, true, "OFF"],
+      [0, 1, true, "MEDIUM"],
+      [2, 1, true, "MEDIUM"],
+      [1, 1, true, "MEDIUM", 15],
+    ]) {
+      await measure(preset, "ORIGINAL", fps, seconds, { count, visible, smoothing });
+    }
+  } else {
+    for (const [preset, mode] of [
+      [0, "GAUSSIAN_BLUR"],
+      [1, "GRAYSCALE"],
+      [2, "EDGE_DETECTION"],
+    ]) {
+      await measure(preset, mode, 15, 8);
+    }
+    await measure(1, "GRAYSCALE", 10, seconds);
   }
-  await measure(1, "GRAYSCALE", 10, seconds);
   const restartMemory = [];
   for (let i = 0; i < 5; i++) {
-    await start(1, "GRAYSCALE", 10);
+    await start(1, "GRAYSCALE", 10, hands ? { count: 1, visible: true, smoothing: "MEDIUM" } : undefined);
     await stop();
     restartMemory.push({
       backend_mib: (await serverUsage())?.working_bytes / 1048576 || null,

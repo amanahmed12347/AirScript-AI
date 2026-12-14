@@ -645,6 +645,7 @@ tbody small {
   color: var(--secondary);
 }
 .vision-screen {
+  position: relative;
   aspect-ratio: 16 / 10;
   margin: 0 16px;
   display: grid;
@@ -654,6 +655,17 @@ tbody small {
   border: 1px solid var(--border);
   border-radius: 6px;
 }
+.vision-canvas-stack {
+  position: absolute;
+  inset: 0;
+}
+.vision-canvas-stack canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .vision-screen video,
 .vision-screen canvas {
   width: 100%;
@@ -662,6 +674,8 @@ tbody small {
   object-fit: contain;
 }
 .vision-screen p {
+  position: relative;
+  z-index: 1;
   text-align: center;
   color: var(--muted);
   padding: 12px;

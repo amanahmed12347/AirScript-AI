@@ -36,7 +36,10 @@ async def configured(ws, mode="GRAYSCALE"):
     assert (await ws.connect())[0]
     assert (await ws.receive_json_from())["type"] == "vision.ready"
     await ws.send_json_to({"type": "vision.configure", "mode": mode, "fps": 10})
-    assert (await ws.receive_json_from()) == {"type": "vision.configured", "mode": mode, "fps": 10}
+    reply = await ws.receive_json_from()
+    assert reply["type"] == "vision.configured"
+    assert reply["mode"] == mode and reply["fps"] == 10
+    assert reply["hand_tracking_enabled"] is False
 
 
 @pytest.mark.parametrize("mode", list(Mode))
@@ -98,11 +101,32 @@ def test_dimensions_checked_before_native_decode(monkeypatch):
         {"threshold": -1},
         {"adaptive_block": 32},
         {"function": "unrestricted"},
+        {"hand_tracking_enabled": "yes"},
+        {"preferred_hand": "BOTH"},
+        {"max_hands": 3},
+        {"smoothing_level": "EXTREME"},
+        {"hand_detection_confidence": 1.5},
     ],
 )
 def test_invalid_config(values):
     with pytest.raises(pipeline.FrameError, match="invalid_configuration"):
         pipeline.ProcessingConfig.from_message(values)
+
+
+def test_hand_tracking_configuration_is_bounded():
+    config = pipeline.ProcessingConfig.from_message(
+        {
+            "hand_tracking_enabled": True,
+            "preferred_hand": "AUTO",
+            "max_hands": 2,
+            "smoothing_level": "HIGH",
+            "hand_detection_confidence": 0.6,
+        }
+    )
+    assert config.hand_tracking_enabled and config.max_hands == 2
+    assert config.preferred_hand == pipeline.HandChoice.AUTO
+    assert config.smoothing_level == pipeline.SmoothingLevel.HIGH
+    assert config.hand_detection_confidence == 0.6
 
 
 @pytest.mark.asyncio
@@ -159,6 +183,35 @@ async def test_configuration_ping_and_correlated_rejection():
         "sequence": 1,
     }
     await ws.disconnect()
+
+
+@pytest.mark.asyncio
+async def test_hand_tracking_configuration_is_exclusive():
+    ws, second = socket(), socket()
+    await configured(ws)
+    await configured(second)
+    message = {
+        "type": "vision.configure",
+        "mode": "ORIGINAL",
+        "fps": 5,
+        "hand_tracking_enabled": True,
+        "preferred_hand": "AUTO",
+        "max_hands": 2,
+        "smoothing_level": "HIGH",
+    }
+    await ws.send_json_to(message)
+    reply = await ws.receive_json_from()
+    assert reply["type"] == "vision.configured"
+    assert reply["hand_tracking_enabled"] is True
+    assert reply["preferred_hand"] == "AUTO" and reply["max_hands"] == 2
+    await second.send_json_to(message)
+    assert (await second.receive_json_from())["code"] == "hand_tracking_busy"
+    await ws.send_json_to({"type": "vision.configure", "mode": "ORIGINAL"})
+    assert (await ws.receive_json_from())["hand_tracking_enabled"] is False
+    await second.send_json_to(message)
+    assert (await second.receive_json_from())["type"] == "vision.configured"
+    await ws.disconnect()
+    await second.disconnect()
 
 
 @pytest.mark.asyncio
@@ -221,7 +274,7 @@ def test_daphne_vision_inbox_caps_transport_bursts():
     for _ in range(25):
         inbox.put_nowait({"type": "websocket.receive", "bytes": b"x"})
     assert native_queue.qsize() == 3
-    protocol.serverClose.assert_called_once_with(code=1008)
+    protocol.serverClose.assert_called_once_with(code=4008)
     inbox.put_nowait({"type": "websocket.disconnect"})
     for _ in range(3):
         assert native_queue.get_nowait()["type"] == "websocket.receive"

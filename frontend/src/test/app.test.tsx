@@ -102,7 +102,7 @@ describe("AirScript workspace", () => {
     expect(screen.getByRole("heading", { name: "Air Writing" })).toBeVisible();
     expect(
       screen.getByText(
-        "Hand tracking and handwriting are planned for phases 4–6.",
+        "Hand tracking is Phase 4. Air handwriting and gesture recognition remain later phases.",
       ),
     ).toBeVisible();
     fireEvent.click(screen.getByRole("link", { name: "System Diagnostics" }));

@@ -15,6 +15,10 @@ export interface SystemStatus {
   opencv?: ServiceState;
   camera_processing?: ServiceState;
   mediapipe?: ServiceState;
+  hand_tracking?: ServiceState;
+  hand_tracking_model?: ServiceState;
+  hand_tracking_inference?: ServiceState;
+  hand_tracking_landmark_schema?: number;
   gesture: ServiceState;
   cnn: ServiceState;
   bilstm: ServiceState;

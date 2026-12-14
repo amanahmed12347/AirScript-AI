@@ -12,6 +12,6 @@ class VisionInbox:
                 return
             if self.queue.qsize() >= 3:
                 self.overflowed = True
-                self.protocol.serverClose(code=1008)
+                self.protocol.serverClose(code=4008)
                 return
         self.queue.put_nowait(event)

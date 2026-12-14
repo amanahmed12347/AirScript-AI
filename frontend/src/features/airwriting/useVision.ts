@@ -1,4 +1,10 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  defaultHandTracking,
+  drawHandOverlay,
+  type HandFrame,
+  type HandTrackingOptions,
+} from "./handLandmarks";
 
 export const modes = {
   ORIGINAL: "Original",
@@ -21,6 +27,7 @@ const emptyMetrics = {
   processed: 0,
   skipped: 0,
 };
+const emptyOverlay: RefObject<HTMLCanvasElement | null> = { current: null };
 
 export function frameDimensions(width: number, height: number) {
   const scale = Math.min(1, 1280 / width, 720 / height);
@@ -30,25 +37,59 @@ export function frameDimensions(width: number, height: number) {
   };
 }
 
+function validHandFrame(value: unknown): HandFrame | null {
+  if (!value || typeof value !== "object") return null;
+  const frame = value as Partial<HandFrame>;
+  if (!Array.isArray(frame.hands) || typeof frame.status !== "string") return null;
+  return frame as HandFrame;
+}
+
 export function useVision(
   enabled: boolean,
   mode: Mode,
   fps: number,
   video: RefObject<HTMLVideoElement | null>,
   output: RefObject<HTMLCanvasElement | null>,
+  overlay: RefObject<HTMLCanvasElement | null> = emptyOverlay,
+  handTracking: HandTrackingOptions = defaultHandTracking,
+  resetVersion = 0,
 ) {
+  const handEnabled = handTracking.enabled;
+  const preferredHand = handTracking.preferredHand;
+  const maxHands = handTracking.maxHands;
+  const smoothingLevel = handTracking.smoothingLevel;
+  const handSettings = useRef(handTracking);
   const [connection, setConnection] = useState<Connection>("off");
   const [message, setMessage] = useState("");
   const [painted, setPainted] = useState(false);
+  const [handFrame, setHandFrame] = useState<HandFrame | null>(null);
   const [metrics, setMetrics] = useState(emptyMetrics);
+
+  useEffect(() => {
+    handSettings.current = {
+      enabled: handEnabled,
+      preferredHand,
+      maxHands,
+      smoothingLevel,
+    };
+  }, [
+    handEnabled,
+    preferredHand,
+    maxHands,
+    smoothingLevel,
+  ]);
 
   useEffect(() => {
     if (!enabled) return;
     const source = document.createElement("canvas");
     const context = source.getContext("2d", { alpha: false });
     const target = output.current;
+    const handCanvas = overlay.current;
     let current: WebSocket | null = null;
     let configured = false;
+    let settingsSent: HandTrackingOptions | null = null;
+    let latestFrame: HandFrame | null = null;
+    let lastDiagnostics = -Infinity;
     let stopped = false;
     let nextSequence = 0;
     let attempts = 0;
@@ -64,11 +105,39 @@ export function useVision(
       started: number;
       sequence: number;
       serverMs?: number;
+      hand?: HandFrame | null;
     } | null = null;
 
     function clearPending() {
       window.clearTimeout(deadline);
       pending = null;
+    }
+
+    function clearOverlay() {
+      if (handCanvas) drawHandOverlay(handCanvas, null);
+    }
+
+    function paintOverlay(frame: HandFrame | null) {
+      if (!handCanvas || !target) return;
+      if (handCanvas.width !== target.width) handCanvas.width = target.width;
+      if (handCanvas.height !== target.height) handCanvas.height = target.height;
+      drawHandOverlay(handCanvas, frame);
+    }
+
+    function sendConfiguration(socket: WebSocket) {
+      configured = false;
+      settingsSent = handSettings.current;
+      socket.send(JSON.stringify({
+        type: "vision.configure",
+        mode,
+        fps,
+        hand_tracking_enabled: settingsSent.enabled,
+        preferred_hand: settingsSent.preferredHand,
+        max_hands: settingsSent.maxHands,
+        smoothing_level: settingsSent.smoothingLevel,
+      }));
+      window.clearTimeout(deadline);
+      deadline = window.setTimeout(() => socket.close(), 4000);
     }
 
     function setup() {
@@ -80,6 +149,7 @@ export function useVision(
       candidate.binaryType = "arraybuffer";
       nextSequence = 0;
       configured = false;
+      settingsSent = null;
       deadline = window.setTimeout(() => candidate.close(), 4000);
       candidate.onmessage = (event) => {
         if (stopped || current !== candidate) return;
@@ -96,9 +166,7 @@ export function useVision(
             reply.version === 1 &&
             !configured
           ) {
-            candidate.send(
-              JSON.stringify({ type: "vision.configure", mode, fps }),
-            );
+            sendConfiguration(candidate);
           } else if (
             reply?.type === "vision.configured" &&
             reply.mode === mode &&
@@ -115,6 +183,7 @@ export function useVision(
             Number.isFinite(reply.processing_ms)
           ) {
             pending.serverMs = reply.processing_ms;
+            pending.hand = validHandFrame(reply.hand_tracking);
           } else if (reply?.type === "vision.error") {
             if (!pending || reply.sequence !== pending.sequence) {
               candidate.close();
@@ -124,7 +193,11 @@ export function useVision(
               setMessage(
                 reply.code === "frame_timeout"
                   ? "OpenCV timed out. Reconnecting…"
-                  : "OpenCV skipped a frame.",
+                  : reply.code === "hand_tracking_initializing"
+                    ? "Starting the local hand model…"
+                    : reply.code === "worker_busy" && handSettings.current.enabled
+                      ? "Waiting for the local vision worker…"
+                      : "OpenCV skipped a frame.",
               );
             }
           } else {
@@ -156,6 +229,14 @@ export function useVision(
               if (target.height !== bitmap.height)
                 target.height = bitmap.height;
               target.getContext("2d")?.drawImage(bitmap, 0, 0);
+              const hand = settingsSent === handSettings.current ? receipt.hand ?? null : null;
+              paintOverlay(hand);
+              const now = performance.now();
+              if (hand?.status !== latestFrame?.status || now - lastDiagnostics >= 250) {
+                setHandFrame(hand);
+                lastDiagnostics = now;
+              }
+              latestFrame = hand;
               totalProcessed++;
               totalProcessing += receipt.serverMs!;
               totalRoundTrip += performance.now() - receipt.started;
@@ -178,6 +259,8 @@ export function useVision(
         clearPending();
         configured = false;
         setPainted(false);
+        setHandFrame(null);
+        clearOverlay();
         const delay = retries[attempts++];
         setConnection(delay === undefined ? "offline" : "retrying");
         setMessage(
@@ -195,6 +278,7 @@ export function useVision(
       setConnection("connecting");
       setMetrics(emptyMetrics);
       setPainted(false);
+      setHandFrame(null);
       setMessage("");
       setup();
     });
@@ -213,6 +297,13 @@ export function useVision(
         return;
       if (document.hidden || pending || socket.bufferedAmount > 0) {
         skipped++;
+        return;
+      }
+      if (settingsSent !== handSettings.current) {
+        clearOverlay();
+        setHandFrame(null);
+        latestFrame = null;
+        sendConfiguration(socket);
         return;
       }
       const work = { started: performance.now(), sequence: ++nextSequence };
@@ -271,6 +362,7 @@ export function useVision(
       window.clearInterval(report);
       window.clearTimeout(reconnectTimer);
       clearPending();
+      clearOverlay();
       if (current) {
         current.onclose = null;
         current.onmessage = null;
@@ -285,12 +377,13 @@ export function useVision(
       if (target)
         target.getContext("2d")?.clearRect(0, 0, target.width, target.height);
     };
-  }, [enabled, mode, fps, video, output]);
+  }, [enabled, mode, fps, video, output, overlay, resetVersion]);
 
   return {
     connection: enabled ? connection : "off",
     message: enabled ? message : "",
     painted: enabled && painted,
+    handFrame: enabled && handEnabled ? handFrame : null,
     metrics: enabled ? metrics : emptyMetrics,
   };
 }

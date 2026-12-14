@@ -47,7 +47,26 @@ const services = [
     name: "Camera processing",
     detail: "Loopback vision pipeline",
   },
-  { key: "mediapipe", name: "MediaPipe", detail: "Hand tracking planned" },
+  {
+    key: "mediapipe",
+    name: "MediaPipe",
+    detail: "Hand Landmarker runtime",
+  },
+  {
+    key: "hand_tracking",
+    name: "Hand tracking",
+    detail: "21-point landmark inference",
+  },
+  {
+    key: "hand_tracking_model",
+    name: "Hand model",
+    detail: "Pinned local task asset",
+  },
+  {
+    key: "hand_tracking_inference",
+    name: "Hand inference",
+    detail: "Real model verification",
+  },
   { key: "gesture", name: "Gesture recognition", detail: "Custom classifier" },
   { key: "cnn", name: "Character recognition", detail: "CNN character model" },
   {
@@ -140,6 +159,9 @@ export function StatusPage({ diagnostics = false }: { diagnostics?: boolean }) {
         [
           "computer_vision",
           "mediapipe",
+          "hand_tracking",
+          "hand_tracking_model",
+          "hand_tracking_inference",
           "gesture",
           "cnn",
           "bilstm",

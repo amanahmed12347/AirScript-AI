@@ -35,3 +35,7 @@ MySQL stores ownership, session data, snapshots, provenance, document text and l
 ## Phase 3 vision
 
 The browser owns the webcam and forwards bounded JPEG samples to local Django. Pillow checks headers, OpenCV processes frames on one worker, and React draws the JPEG response. The diagnostic pipeline is transient and independent of MySQL persistence. [Vision pipeline](VISION_PIPELINE.md)
+
+## Phase 4 hand tracking
+
+The same worker optionally runs one stateful MediaPipe Hand Landmarker per vision WebSocket on the unmirrored decoded frame. The browser receives a versioned 21-point payload after the JPEG and draws a separate aligned canvas overlay. Tracking is exclusive across loopback connections, CPU-only and transient; no landmark data enters MySQL. A verified pinned model is required and loaded lazily. [Hand tracking](HAND_TRACKING.md), [landmark schema](LANDMARK_SCHEMA.md)

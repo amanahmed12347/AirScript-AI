@@ -28,3 +28,9 @@ The implementation checkpoint passed both hosted jobs. The five Playwright cases
 Reverified Phase 2 and branched from its release. Added explicit camera resource ownership, locked headless OpenCV, and connected binary frame processing to the existing Air Writing workspace. The Windows integrated webcam was detected without opening it. Synthetic browser tests exercise the local pipeline. [Phase 3 reports](docs/phase-3/README.md)
 
 Completed the five-minute synthetic benchmark and ran 106 local tests. All browser cases also passed on the production build. Published the Phase 3 branch and verified both hosted jobs. [CI run](https://github.com/amanahmed12347/AirScript-AI/actions/runs/49239433273)
+
+## 2026-12-14 - Phase 4
+
+Reverified the Phase 3 baseline and branched as `phase-4/mediapipe-hand-tracking`. Added an optional per-stream MediaPipe Hand Landmarker on the existing vision worker, a versioned 21-point schema, connection-local tracking IDs, LEFT/RIGHT/AUTO preference, one or two hands and time-aware fingertip smoothing. Extended the existing WebSocket and added a canvas skeleton overlay with diagnostics.
+
+Verified real inference against a licensed static fixture and added synthetic browser coverage. Ran 129 local cases, static checks, the production build, both package audits and the hand benchmark. MySQL stays at 17 models and 26 migrations, and the original Qwen GGUF checksum is unchanged. Physical webcam acceptance remains pending. [Phase 4 reports](docs/phase-4/README.md)

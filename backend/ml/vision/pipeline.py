@@ -21,6 +21,19 @@ class Mode(StrEnum):
     ADAPTIVE_THRESHOLD = "ADAPTIVE_THRESHOLD"
 
 
+class HandChoice(StrEnum):
+    LEFT = "LEFT"
+    RIGHT = "RIGHT"
+    AUTO = "AUTO"
+
+
+class SmoothingLevel(StrEnum):
+    OFF = "OFF"
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+
+
 class FrameError(ValueError):
     def __init__(self, code):
         self.code = code
@@ -36,6 +49,13 @@ class ProcessingConfig:
     canny_low: int = 75
     canny_high: int = 150
     adaptive_block: int = 11
+    hand_tracking_enabled: bool = False
+    preferred_hand: HandChoice = HandChoice.RIGHT
+    max_hands: int = 1
+    smoothing_level: SmoothingLevel = SmoothingLevel.MEDIUM
+    hand_detection_confidence: float = 0.5
+    hand_presence_confidence: float = 0.5
+    hand_tracking_confidence: float = 0.5
 
     @classmethod
     def from_message(cls, message):
@@ -46,17 +66,39 @@ class ProcessingConfig:
             values = {key: message[key] for key in allowed & message.keys()}
             if "mode" in values:
                 values["mode"] = Mode(values["mode"])
+            if "preferred_hand" in values:
+                values["preferred_hand"] = HandChoice(values["preferred_hand"])
+            if "smoothing_level" in values:
+                values["smoothing_level"] = SmoothingLevel(values["smoothing_level"])
             config = cls(**values)
         except (ValueError, TypeError) as error:
             raise FrameError("invalid_configuration") from error
-        numbers = [getattr(config, key) for key in allowed - {"mode"}]
+        integers = ("fps", "threshold", "blur_kernel", "canny_low", "canny_high", "adaptive_block", "max_hands")
         if (
-            any(type(value) is not int for value in numbers)
+            any(type(getattr(config, key)) is not int for key in integers)
+            or type(config.hand_tracking_enabled) is not bool
             or config.fps not in RATES
             or not 0 <= config.threshold <= 255
             or config.blur_kernel not in (3, 5, 7, 9)
             or not 0 <= config.canny_low < config.canny_high <= 255
             or config.adaptive_block not in range(3, 32, 2)
+            or config.max_hands not in (1, 2)
+            or any(
+                type(getattr(config, key)) not in (int, float)
+                for key in (
+                    "hand_detection_confidence",
+                    "hand_presence_confidence",
+                    "hand_tracking_confidence",
+                )
+            )
+            or not all(
+                0.0 <= getattr(config, key) <= 1.0
+                for key in (
+                    "hand_detection_confidence",
+                    "hand_presence_confidence",
+                    "hand_tracking_confidence",
+                )
+            )
         ):
             raise FrameError("invalid_configuration")
         return config
@@ -70,10 +112,13 @@ class FrameResult:
     decode_ms: float
     transform_ms: float
     encode_ms: float
+    inference_ms: float = 0.0
+    hand_tracking: dict | None = None
+    tracking_ms: float = 0.0
 
     @property
     def processing_ms(self):
-        return self.decode_ms + self.transform_ms + self.encode_ms
+        return self.decode_ms + self.transform_ms + self.encode_ms + self.tracking_ms
 
 
 @cache
@@ -154,10 +199,26 @@ def encode_jpeg(frame):
     return jpeg.tobytes()
 
 
-def process_frame(data, config):
+def process_frame(data, config, stream_id=None):
     start = perf_counter()
     frame = decode_jpeg(data)
     decoded = perf_counter()
+    hand_tracking = None
+    inference_ms = 0.0
+    if config.hand_tracking_enabled:
+        from .hand_landmarker import HandStream
+
+        ephemeral = stream_id is None
+        stream = HandStream("direct") if ephemeral else get_stream(stream_id)
+        try:
+            hand_tracking = stream.process(frame, config)
+            inference_ms = hand_tracking.get("inference_ms") or 0.0
+        finally:
+            if ephemeral:
+                stream.close()
+    elif stream_id in streams:
+        release_stream(stream_id)
+    inferred = perf_counter()
     output = transform(frame, config)
     transformed = perf_counter()
     jpeg = encode_jpeg(output)
@@ -168,6 +229,42 @@ def process_frame(data, config):
         width,
         height,
         (decoded - start) * 1000,
-        (transformed - decoded) * 1000,
+        (transformed - inferred) * 1000,
         (encoded - transformed) * 1000,
+        inference_ms,
+        hand_tracking,
+        (inferred - decoded) * 1000 if config.hand_tracking_enabled else 0.0,
     )
+
+
+streams = {}
+
+
+def get_stream(stream_id):
+    """Return (creating if necessary) the tracker owned by one WebSocket."""
+    from django.conf import settings
+
+    from .hand_landmarker import HandStream
+
+    stream = streams.get(stream_id)
+    if stream is None:
+        stream = HandStream(
+            stream_id, settings.HAND_TRACKING_RESET_GAP_SECONDS,
+            settings.HAND_TRACKING_LOST_SECONDS,
+        )
+        streams[stream_id] = stream
+    return stream
+
+
+def prepare_stream(stream_id, config):
+    """Warm native initialization outside the ordinary frame timeout."""
+    stream = get_stream(stream_id)
+    stream.reset()
+    stream.prepare(config)
+
+
+def release_stream(stream_id):
+    stream = streams.pop(stream_id, None)
+    if stream is not None:
+        stream.close()
+    return True

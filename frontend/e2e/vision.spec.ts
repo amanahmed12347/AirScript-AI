@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({
@@ -188,4 +188,114 @@ test("Daphne transport closes an oversized vision message", async ({
       }),
   );
   expect(rejected).toBe(true);
+});
+
+test("missing hand model keeps the local OpenCV workspace usable", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/vision/capabilities/", async (route) => {
+    const response = await route.fetch();
+    const capabilities = await response.json();
+    capabilities.hand_tracking.model_present = false;
+    capabilities.hand_tracking.model_verified = false;
+    await route.fulfill({ response, json: capabilities });
+  });
+  await start(page);
+  await expect(page.getByLabel("Enable hand tracking")).toBeDisabled();
+  await expect(page.getByText("Install the pinned hand model before enabling tracking.")).toBeVisible();
+  await page.getByRole("button", { name: "Enable processing" }).click();
+  await expect(page.getByLabel("Processed frame")).toBeVisible();
+  await page.getByRole("button", { name: "Stop camera" }).click();
+  await expect(page.getByLabel("Processed frame")).toBeHidden();
+});
+
+test("licensed camera fixture runs real offline hand inference and clears on loss", async ({
+  page,
+  context,
+}) => {
+  await context.route("**/*", async (route) => {
+    if (new URL(route.request().url()).hostname === "127.0.0.1")
+      await route.continue();
+    else await route.abort();
+  });
+  const fixture = await readFile(
+    new URL("../../backend/tests/fixtures/right_hands.jpg", import.meta.url),
+  );
+  await page.addInitScript(async (jpeg) => {
+    const image = new Image();
+    image.src = jpeg;
+    const surface = document.createElement("canvas");
+    surface.width = 640;
+    surface.height = 480;
+    const drawing = surface.getContext("2d")!;
+    const drawHand = () => drawing.drawImage(image, 0, 0, 640, 480);
+    Object.assign(window, {
+      fixtureVisibility: (show: boolean) =>
+        show ? drawHand() : drawing.fillRect(0, 0, 640, 480),
+    });
+    navigator.mediaDevices.getUserMedia = async () => {
+      await image.decode();
+      drawHand();
+      return surface.captureStream(15);
+    };
+  }, `data:image/jpeg;base64,${fixture.toString("base64")}`);
+  await start(page);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { value: false });
+    window.dispatchEvent(new Event("offline"));
+  });
+  await page.getByRole("button", { name: "Enable processing" }).click();
+  const overlay = page.getByLabel("Hand landmarks overlay");
+  await expect(overlay).toBeHidden();
+  const tracking = page.getByLabel("Enable hand tracking");
+  await expect(tracking).toBeEnabled();
+  await tracking.check();
+  await page.getByLabel("Preferred hand").selectOption("AUTO");
+  const pixels = () =>
+    overlay.evaluate((canvas: HTMLCanvasElement) =>
+      canvas.getContext("2d")!
+        .getImageData(0, 0, canvas.width, canvas.height).data
+        .some((value, index) => index % 4 === 3 && value !== 0),
+    );
+  await expect.poll(pixels, { timeout: 15000 }).toBe(true);
+  const diagnostics = page.getByRole("region", { name: "Camera diagnostics" });
+  await expect(diagnostics.getByText("Landmark schema")).toBeVisible();
+  await expect(diagnostics.getByText("Hand inference")).toBeVisible();
+  await expect(diagnostics.getByText("v1 / 21 points")).toBeVisible();
+  await page.getByLabel("Show landmarks").uncheck();
+  await page.getByLabel("Show skeleton").uncheck();
+  await page.getByLabel("Highlight index fingertip").uncheck();
+  await expect(overlay).toHaveAttribute("data-index", "false");
+  await page.getByLabel("Show landmarks").check();
+  await page.getByLabel("Show skeleton").check();
+  await page.getByLabel("Highlight index fingertip").check();
+  await page.getByLabel("Mirror preview").uncheck();
+  await expect(overlay).toHaveAttribute("data-mirrored", "false");
+  if (process.env.AIRSCRIPT_CAPTURE_HAND) {
+    await mkdir("../docs/phase-4/screenshots", { recursive: true });
+    await page.screenshot({
+      path: "../docs/phase-4/screenshots/fixture-hand-tracking.png",
+      fullPage: false,
+    });
+  }
+  await page.getByLabel("Maximum hands").selectOption("2");
+  await page.getByLabel("Landmark smoothing").selectOption("HIGH");
+  await expect.poll(pixels, { timeout: 15000 }).toBe(true);
+  const handVisible = (show: boolean) =>
+    page.evaluate((visible) => {
+      (window as unknown as { fixtureVisibility: (show: boolean) => void })
+        .fixtureVisibility(visible);
+    }, show);
+  await handVisible(false);
+  await expect.poll(pixels).toBe(false);
+  await handVisible(true);
+  await expect.poll(pixels).toBe(true);
+  await tracking.uncheck();
+  await expect(overlay).toBeHidden();
+  await expect(page.getByLabel("Processed frame")).toBeVisible();
+  await context.setOffline(true);
+  await expect(page.getByLabel("Live camera preview")).toBeVisible();
+  await page.getByRole("button", { name: "Stop camera" }).click();
+  await expect(page.getByLabel("Processed frame")).toBeHidden();
+  await context.setOffline(false);
 });
