@@ -16,7 +16,7 @@ from time import perf_counter
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from ml.vision import hand_asset, pipeline
+from ml.vision import hand_asset, pipeline  # noqa: E402
 
 
 def percentile(values, fraction):

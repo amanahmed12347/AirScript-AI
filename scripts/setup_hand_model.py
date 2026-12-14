@@ -8,7 +8,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from ml.vision.hand_asset import MODEL_PATH, MODEL_SIZE, MODEL_URL, verified_model
+from ml.vision.hand_asset import MODEL_PATH, MODEL_SIZE, MODEL_URL, verified_model  # noqa: E402
 
 
 def main():
