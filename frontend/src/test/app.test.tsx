@@ -62,7 +62,11 @@ describe("AirScript workspace", () => {
       .getByRole("heading", { name: "Qwen model file" })
       .closest("article")!;
     expect(within(card).getByText("Available")).toBeVisible();
-    expect(screen.getByText("Not verified")).toBeVisible();
+    expect(
+      within(screen.getByRole("row", { name: /Qwen runtime/ })).getByText(
+        "Not verified",
+      ),
+    ).toBeVisible();
   });
 
   it("announces loading", () => {
@@ -96,7 +100,11 @@ describe("AirScript workspace", () => {
     await screen.findByText("Backend connected");
     fireEvent.click(screen.getByRole("link", { name: "Air Writing" }));
     expect(screen.getByRole("heading", { name: "Air Writing" })).toBeVisible();
-    expect(screen.getByText("Planned for phases 3–6")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Hand tracking and handwriting are planned for phases 4–6.",
+      ),
+    ).toBeVisible();
     fireEvent.click(screen.getByRole("link", { name: "System Diagnostics" }));
     expect(
       screen.getByRole("heading", { name: "System Diagnostics" }),

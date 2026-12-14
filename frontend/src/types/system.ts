@@ -12,6 +12,9 @@ export interface SystemStatus {
   backend: ServiceState;
   mysql: ServiceState;
   computer_vision: ServiceState;
+  opencv?: ServiceState;
+  camera_processing?: ServiceState;
+  mediapipe?: ServiceState;
   gesture: ServiceState;
   cnn: ServiceState;
   bilstm: ServiceState;

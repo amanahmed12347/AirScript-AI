@@ -16,6 +16,7 @@ export interface SessionPage {
 }
 
 export interface WorkspacePreferences {
+  camera_preference?: "system" | "front" | "rear";
   preferred_hand: "left" | "right";
   drawing_thickness: number;
 }

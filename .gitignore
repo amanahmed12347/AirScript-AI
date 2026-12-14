@@ -33,3 +33,7 @@ staticfiles/
 !/storage/.gitkeep
 /docs/design/references/linear-DESIGN.md
 /reports/local/
+
+# Phase 3 permits only the confirmed synthetic screenshot.
+/docs/phase-3/screenshots/*
+!/docs/phase-3/screenshots/synthetic-camera.png

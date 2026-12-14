@@ -41,11 +41,13 @@ const essentials = [
 const services = [
   { key: "backend", name: "Django backend", detail: "REST API and ASGI" },
   { key: "mysql", name: "MySQL database", detail: "Readiness probe" },
+  { key: "computer_vision", name: "OpenCV", detail: "Local image operations" },
   {
-    key: "computer_vision",
-    name: "Computer vision",
-    detail: "OpenCV and MediaPipe",
+    key: "camera_processing",
+    name: "Camera processing",
+    detail: "Loopback vision pipeline",
   },
+  { key: "mediapipe", name: "MediaPipe", detail: "Hand tracking planned" },
   { key: "gesture", name: "Gesture recognition", detail: "Custom classifier" },
   { key: "cnn", name: "Character recognition", detail: "CNN character model" },
   {
@@ -137,6 +139,7 @@ export function StatusPage({ diagnostics = false }: { diagnostics?: boolean }) {
     : services.filter(({ key }) =>
         [
           "computer_vision",
+          "mediapipe",
           "gesture",
           "cnn",
           "bilstm",

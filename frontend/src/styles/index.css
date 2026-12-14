@@ -625,3 +625,115 @@ tbody small {
 .session-status {
   text-transform: capitalize;
 }
+
+.vision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.vision-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.vision-status span {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.vision-screen {
+  aspect-ratio: 16 / 10;
+  margin: 0 16px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.vision-screen video,
+.vision-screen canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.vision-screen p {
+  text-align: center;
+  color: var(--muted);
+  padding: 12px;
+}
+.vision-mirrored {
+  transform: scaleX(-1);
+}
+.vision-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 16px;
+  align-items: center;
+}
+.vision-controls label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  min-width: 0;
+}
+.vision-controls select {
+  width: 100%;
+  padding: 6px 8px;
+  min-height: 34px;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.vision-controls .vision-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vision-controls .vision-message {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.vision-diagnostics {
+  margin-top: 14px;
+}
+.vision-diagnostics dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.vision-diagnostics dl div {
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.vision-diagnostics dt {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.vision-diagnostics dd {
+  margin: 3px 0 0;
+  font: 14px var(--mono);
+}
+.vision-future {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 950px) {
+  .vision-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .vision-diagnostics dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
