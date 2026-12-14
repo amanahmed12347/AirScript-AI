@@ -13,3 +13,5 @@ All five browser cases also passed on the production preview. Both hosted Founda
 ## Phase 3
 
 Phase 3 runs 81 pytest, 16 Vitest and 9 Playwright cases. The original 62 Phase 2 cases were also run at the start. Synthetic camera tests verified real OpenCV output, and the five-minute benchmark recorded actual rates, latency and memory. Physical camera acceptance remains manual. [Phase 3 testing report](docs/phase-3/09-testing-report.md)
+
+All 106 Phase 3 cases passed. The same nine browser cases passed against the production build. Both hosted jobs passed. [Phase 3 CI](https://github.com/amanahmed12347/AirScript-AI/actions/runs/49239433273)

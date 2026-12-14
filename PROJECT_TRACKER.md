@@ -5,8 +5,8 @@
 | 0 | Research and project planning | Minimal baseline created in Phase 1 |
 | 1 | Project foundation, environment setup and DESIGN.md | Complete |
 | 2 | Django architecture and MySQL database design | Complete |
-| 3 | React webcam and OpenCV integration | Implemented, verification in progress |
-| 4 | MediaPipe hand and finger tracking | Planned |
+| 3 | React webcam and OpenCV integration | Complete · physical acceptance pending |
+| 4 | MediaPipe hand and finger tracking | Awaiting explicit approval |
 | 5 | Air handwriting canvas and trajectory recording | Planned |
 | 6 | Gesture controls and custom PyTorch gesture classifier | Planned |
 | 7 | Dataset Studio | Planned |
