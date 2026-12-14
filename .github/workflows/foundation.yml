@@ -28,9 +28,6 @@ jobs:
       MYSQL_HOST: 127.0.0.1
       MYSQL_TEST_USER: airscript_test
       MYSQL_TEST_PASSWORD: ci-local-test-only
-      MYSQL_DATABASE: airscript_test
-      MYSQL_USER: airscript_test
-      MYSQL_PASSWORD: ci-local-test-only
     defaults:
       run:
         working-directory: backend
@@ -62,6 +59,9 @@ jobs:
         env:
           AIRSCRIPT_BASE_URL: http://127.0.0.1:4173
           PLAYWRIGHT_CHANNEL: chromium
+          MYSQL_DATABASE: airscript_test
+          MYSQL_USER: airscript_test
+          MYSQL_PASSWORD: ci-local-test-only
         run: |
           npm ci
           npx playwright install --with-deps chromium
