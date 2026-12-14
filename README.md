@@ -2,6 +2,12 @@
 
 AirScript AI is a local-first workspace for air handwriting and OCR. Phase 1 ships the React workspace, Django REST and Channels, MySQL readiness, offline Swagger and an isolated Qwen compatibility test. Phase 2 adds MySQL workspace persistence, session metadata and workspace settings. See [Architecture](ARCHITECTURE.md) and the [roadmap](PROJECT_TRACKER.md).
 
+## Project at a glance
+
+- **Purpose:** Build a local-first workspace for air handwriting and optical character recognition (OCR).
+- **Implemented in this repository:** A React workspace, Django REST APIs and Channels, MySQL persistence for session metadata and settings, and a camera workspace that sends selected frames to local OpenCV when processing is enabled.
+- **Verification:** The repository includes setup and verification scripts, offline API documentation, and an isolated local Qwen compatibility test. See the [vision pipeline](VISION_PIPELINE.md), [verification guide](#verification), and [roadmap](PROJECT_TRACKER.md) for recognition milestones.
+
 ## Windows setup
 
 Use PowerShell 7, Node.js 24 LTS, uv, Python 3.12.16, and MySQL 8.4. Run from the repository root.
