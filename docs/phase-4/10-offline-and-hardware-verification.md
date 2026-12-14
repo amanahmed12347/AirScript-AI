@@ -25,7 +25,7 @@ To verify manually:
 
 ## Physical camera acceptance — pending
 
-No physical camera frame was used for Phase 4 test evidence. The Chromium test
+Windows reported the Integrated Webcam present and healthy on 15 December 2026. No physical camera frame was used for Phase 4 test evidence. The Chromium test
 uses a simulated media stream generated from the same public fixtures as the
 real-inference backend tests. Therefore this report does not claim
 user-perceived latency, overlay alignment on the integrated webcam, or stable

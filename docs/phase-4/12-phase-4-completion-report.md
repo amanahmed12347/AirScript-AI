@@ -19,6 +19,7 @@ loopback OpenCV workspace.
 | Verification | 100 pytest, 19 Vitest, 11 Playwright; static checks, build and both package audits passed |
 | Privacy | No persisted frames, no external upload, model integrity checked, no identity recognition |
 | Qwen | Original 1,117,320,736-byte GGUF and SHA-256 `6a1a2eb6…e9407e` unchanged |
+| Hosted verification | Both Foundation jobs passed at `6a42288`. [Hosted CI evidence](11-github-and-ci-report.md) |
 | Hardware | Physical webcam acceptance pending explicit user-granted camera permission |
 
 ## Scope boundary
