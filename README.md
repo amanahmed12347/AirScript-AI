@@ -40,3 +40,9 @@ On Linux, install MySQL development headers for mysqlclient, create a Python 3.1
 ## Phase 2 persistence
 
 Apply migrations before opening Air Writing or Settings. Use Air Writing to create and review session metadata, and Settings to save writing preferences. The application has a single loopback workspace. See the [Phase 2 reports](docs/phase-2/README.md), [schema](DATABASE_SCHEMA.md) and [storage policy](STORAGE_POLICY.md).
+
+## Phase 3 camera workspace
+
+Run the usual MySQL, backend and frontend commands above after updating the Python environment with the locked requirements. Open Air Writing and click **Start camera**. Grant browser camera permission, then choose a device or preset. **Enable processing** sends selected frames to local OpenCV. **Stop camera** releases the device. The workspace never records audio or video.
+
+See the [Phase 3 reports](docs/phase-3/README.md), [vision pipeline](VISION_PIPELINE.md) and [WebSocket protocol](WEBSOCKET_PROTOCOL.md). For optional physical acceptance, follow the [hardware steps](docs/phase-3/10-offline-and-hardware-verification.md).

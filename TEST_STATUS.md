@@ -9,3 +9,7 @@ Both hosted GitHub Actions jobs passed. See the [test report](docs/phase-1/09-te
 Phase 2 expands the suites to 50 pytest, 7 Vitest and 5 Playwright cases. The 27 Phase 1 cases were also run against the original stable checkpoint. Separate checks verified isolated MySQL migration reversal and response/persistence during a live outage and restart. The isolated Qwen audit retains one advisory. [Phase 2 testing report](docs/phase-2/10-testing-and-security-report.md)
 
 All five browser cases also passed on the production preview. Both hosted Foundation jobs passed. [Phase 2 CI](https://github.com/amanahmed12347/AirScript-AI/actions/runs/49112304633)
+
+## Phase 3
+
+Phase 3 runs 81 pytest, 16 Vitest and 9 Playwright cases. The original 62 Phase 2 cases were also run at the start. Synthetic camera tests verified real OpenCV output, and the five-minute benchmark recorded actual rates, latency and memory. Physical camera acceptance remains manual. [Phase 3 testing report](docs/phase-3/09-testing-report.md)

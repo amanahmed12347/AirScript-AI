@@ -39,3 +39,7 @@ Successful GET requests set a SameSite CSRF cookie. Same-origin writes require X
 | `/api/v1/documents/` | GET, POST and PATCH scoped document text and metadata. Use an expected revision for updates. |
 
 Each planned route requires a verified workspace scope before reading or mutating data. Mutable resources should expose public UUIDs and paginated lists. Phase 2 implements none of these planned routes.
+
+## Phase 3 vision
+
+GET `/api/v1/vision/capabilities/` reports loaded OpenCV availability, supported modes, resolutions, rates, byte limit and protocol version. System status includes `opencv`, `camera_processing` and `mediapipe`. The older `computer_vision` field remains and reports the current vision runtime. The independent `/ws/vision/frames/` endpoint uses binary JPEGs. [WebSocket protocol](WEBSOCKET_PROTOCOL.md)

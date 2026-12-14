@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 · Phase 3 · 2026-12-14
+
+- Add explicit webcam capture and lifetime controls on Air Writing.
+- Add a bounded local OpenCV WebSocket pipeline and live diagnostics.
+- Preserve workspace sessions and preferences. Add synthetic tests and benchmarks.
+
 ## 0.2.0 · Phase 2 · 2026-12-13
 
 - Add 17 MySQL domain models with schema constraints, snapshot publication and lifecycle services.

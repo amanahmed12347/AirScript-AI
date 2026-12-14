@@ -7,3 +7,7 @@
 - Compatibility of future vision, OCR and training stacks requires isolated feature-phase testing.
 
 Phase 2 retains the single-user loopback boundary. Upload content inspection, physical asset cleanup, authentication for shared use and feature-specific APIs await their respective phases. The isolated DiskCache advisory remains open. No Phase 2 inference was run.
+
+## Phase 3
+
+The integrated camera is detected by Windows. Physical browser acceptance requires a manual camera grant. The browser integration and benchmarks used synthetic Chromium video. The isolated Qwen advisory still applies. [Hardware acceptance steps](docs/phase-3/10-offline-and-hardware-verification.md)

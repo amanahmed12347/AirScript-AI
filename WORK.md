@@ -22,3 +22,7 @@ The [Phase 1 verification index](docs/phase-1/README.md) records results and ope
 - Verified fresh and existing MySQL schemas, preserved the Qwen file, and recorded results in the [Phase 2 reports](docs/phase-2/README.md).
 
 The implementation checkpoint passed both hosted jobs. The five Playwright cases also passed on the production build. [Phase 2 CI](https://github.com/amanahmed12347/AirScript-AI/actions/runs/49112304633)
+
+## 2026-12-14 · Phase 3
+
+Reverified Phase 2 and branched from its release. Added explicit camera resource ownership, locked headless OpenCV, and connected binary frame processing to the existing Air Writing workspace. The Windows integrated webcam was detected without opening it. Synthetic browser tests exercise the local pipeline. [Phase 3 reports](docs/phase-3/README.md)

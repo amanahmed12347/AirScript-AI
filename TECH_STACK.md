@@ -23,3 +23,7 @@ CV and ML groups reserve OpenCV, MediaPipe, NumPy, SciPy, Pillow, PyTorch, Torch
 ## Phase 2 library decisions
 
 Reused the locked Django, DRF, Channels, mysqlclient, drf-spectacular and pytest stack. No dependency versions changed. Static list paging needed no django-filter integration. Lightweight pytest fixtures were enough for the relational fixtures, so factory-boy and Faker were deferred. No ML or OCR runtime was installed.
+
+## Phase 3 dependencies
+
+The Python locks add opencv-python-headless 5.1.0.95, NumPy 2.5.5 and Pillow 13.0.0. Vite and React use native browser camera, canvas and WebSocket APIs, so npm lockfiles are unchanged. [Dependency decisions](docs/phase-3/02-dependency-compatibility.md)

@@ -31,3 +31,7 @@ The second diagram describes later phases. Core recognition operates independent
 ## Phase 2 persistence
 
 MySQL stores ownership, session data, snapshots, provenance, document text and local settings. Transactional domain services enforce session and job lifecycles and snapshot publication. Local REST endpoints expose session metadata and non-sensitive preferences. Media and model bytes stay in private storage. See the [database schema](DATABASE_SCHEMA.md), [entity diagram](docs/phase-2/03-entity-relationship-diagram.md) and [storage policy](STORAGE_POLICY.md).
+
+## Phase 3 vision
+
+The browser owns the webcam and forwards bounded JPEG samples to local Django. Pillow checks headers, OpenCV processes frames on one worker, and React draws the JPEG response. The diagnostic pipeline is transient and independent of MySQL persistence. [Vision pipeline](VISION_PIPELINE.md)
