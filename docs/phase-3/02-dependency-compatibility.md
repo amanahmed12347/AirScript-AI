@@ -1,0 +1,9 @@
+# 02 · Dependency compatibility
+
+Phase 3 pins OpenCV Python headless 5.1.0.95, NumPy 2.5.5 and Pillow 13.0.0. Registry metadata showed a Windows x64 abi3 OpenCV wheel, native CPython 3.12 NumPy and Pillow wheels and a NumPy ≥2 dependency for OpenCV on Python 3.12. OpenCV uses Apache-2.0, NumPy is primarily BSD-3-Clause, and Pillow uses MIT-CMU. Review bundled binary notices for distribution. [OpenCV wheels](https://pypi.org/project/opencv-python-headless/) · [NumPy](https://pypi.org/project/numpy/) · [Pillow](https://pypi.org/project/pillow/)
+
+react-webcam 7.2.0 reports MIT and peer ranges covering React 19. Its camera acquisition starts from component mounting and its screenshot API returns data URLs. Native APIs give the explicit Start/Stop state machine control of each pending request and its late tracks under React Strict Mode. Canvas encodes directly to a binary Blob. [react-webcam source](https://github.com/mozmorris/react-webcam) · [MDN getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+
+Only the headless cv2 distribution is installed. Future MediaPipe, Torch and OCR binary dependencies require a compatibility check before sharing this environment. If a library needs a different cv2 distribution or NumPy version, validate a migration or isolate the runtime.
+
+Metadata review found that MediaPipe 1.4.0 depends on opencv-contrib-python, which would collide with the headless cv2 namespace in the same environment. Torch 2.15.0 advertises Python 3.11 or newer, and pytesseract 0.3.13 allows Pillow 8 or newer. Those metadata ranges do not validate their runtime behavior. Recheck CPU wheels, NumPy interoperability and OCR runtime packages in their own phases. [MediaPipe](https://pypi.org/project/mediapipe/) · [PyTorch](https://pytorch.org/get-started/locally/) · [pytesseract](https://pypi.org/project/pytesseract/)

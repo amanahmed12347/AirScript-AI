@@ -6,3 +6,4 @@ django-cors-headers
 drf-spectacular[sidecar]
 mysqlclient
 httpx
+-r vision.in

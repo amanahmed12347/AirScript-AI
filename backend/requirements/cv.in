@@ -1,5 +1,3 @@
-opencv-python
-mediapipe
-numpy
-scipy
-pillow
+# Phase 3 uses one cv2 distribution. MediaPipe's contrib dependency requires
+# a separate environment or a deliberate provider migration in Phase 4.
+-r vision.in

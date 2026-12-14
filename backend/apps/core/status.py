@@ -1,9 +1,10 @@
 import json
 import logging
-from importlib.util import find_spec
 
 from django.conf import settings
 from django.db import DatabaseError, connection
+
+from ml.vision.pipeline import available
 
 logger = logging.getLogger(__name__)
 
@@ -57,16 +58,17 @@ def qwen_smoke_status(file_status):
 
 def system_status():
     qwen_file = qwen_file_status()
+    opencv = "available" if available() else "unavailable"
     return {
         "version": settings.VERSION,
         "phase": settings.PHASE,
         "execution": "local" if settings.DEBUG else "server",
         "backend": "available",
         "mysql": mysql_status(),
-        "computer_vision": (
-            "not_verified" if all(find_spec(name) for name in ("cv2", "mediapipe"))
-            else "unavailable"
-        ),
+        "computer_vision": opencv,
+        "opencv": opencv,
+        "camera_processing": opencv if settings.LOCAL_PERSISTENCE_ENABLED else "not_configured",
+        "mediapipe": "not_implemented",
         "gesture": "not_implemented", "cnn": "not_implemented", "bilstm": "not_implemented",
         "ocr": "not_implemented",
         "qwen_file": qwen_file,

@@ -8,8 +8,10 @@ ROOT = Path(__file__).resolve().parents[3]
 env = environ.Env()
 environ.Env.read_env(ROOT / ".env")
 
-VERSION = "0.2.0"
-PHASE = 2
+VERSION = "0.3.0"
+PHASE = 3
+DAPHNE_WEBSOCKET_MAX_MESSAGE_SIZE = 512 * 1024
+DAPHNE_WEBSOCKET_MAX_FRAME_SIZE = DAPHNE_WEBSOCKET_MAX_MESSAGE_SIZE
 DEBUG = False
 LOCAL_PERSISTENCE_ENABLED = False
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
@@ -21,7 +23,7 @@ WEBSOCKET_ALLOWED_ORIGINS = env.list("DJANGO_WEBSOCKET_ORIGINS", default=[
     "http://127.0.0.1:4173", "http://localhost:4173",
 ])
 INSTALLED_APPS = [
-    "daphne", "django.contrib.auth", "django.contrib.contenttypes",
+    "apps.vision", "daphne", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.staticfiles", "corsheaders", "rest_framework",
     "drf_spectacular", "drf_spectacular_sidecar", "apps.core",
     "apps.airwriting",

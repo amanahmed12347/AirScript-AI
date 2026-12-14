@@ -4,8 +4,10 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerSplitVie
 from apps.airwriting.api import SessionDetail, SessionList
 from apps.core.views import Live, Ready, SystemStatus
 from apps.preferences.api import PreferenceDetail
+from apps.vision.api import VisionCapabilities
 
 api_urls = [
+    path("vision/capabilities/", VisionCapabilities.as_view(), name="vision-capabilities"),
     path("sessions/", SessionList.as_view(), name="session-list"),
     path("sessions/<uuid:public_id>/", SessionDetail.as_view(), name="session-detail"),
     path("preferences/", PreferenceDetail.as_view(), name="preferences"),
